@@ -348,7 +348,8 @@ async function changeState(category, stateName) {
     if (category == 'cleaning' && dateToDateString(MyApp.currentDate) !== dateToDateString(MyApp.selectedDate)) {
         confirmed = await showConfirmModal("The selected date is different from today, are you sure you want to change state?");
     }
-    const spinner = document.getElementById(`${category}-spinner`);
+    const spinner1 = document.getElementById(`map-view-spinner`);
+    const spinner2 = document.getElementById(`list-view-spinner`);
 
     MyApp.roomButtons.forEach(el => el.classList.remove('active'));
     MyApp.toggleMultipleSelection.checked = false;
@@ -358,7 +359,8 @@ async function changeState(category, stateName) {
     // Action to take if user clicked OK
 
     try {
-        spinner.classList.remove("d-none");
+        spinner1.classList.remove("d-none");
+        spinner2.classList.remove("d-none");
 
         const dateString = dateToDateString(MyApp.selectedDate);
 
@@ -392,7 +394,8 @@ async function changeState(category, stateName) {
     } catch (error) {
         console.error(`Error adding ${category}:`, error);
     } finally {
-        spinner.classList.add("d-none");
+        spinner1.classList.add("d-none");
+        spinner2.classList.add("d-none");
         MyApp.roomSelection = [];
         disableButtonMenuDropdowns();
 
@@ -404,7 +407,8 @@ async function changeAssignedUser(userInitials) {
     // if (dateToDateString(MyApp.currentDate) !== dateToDateString(MyApp.selectedDate)) {
     //     confirmed = await showConfirmModal("The selected date is different from today, are you sure you want to change state?");
     // }
-    const spinner = document.getElementById(`assign-user-spinner`);
+    const spinner1 = document.getElementById(`map-view-spinner`);
+    const spinner2 = document.getElementById(`list-view-spinner`);
 
     MyApp.roomButtons.forEach(el => el.classList.remove('active'));
     MyApp.toggleMultipleSelection.checked = false;
@@ -414,7 +418,8 @@ async function changeAssignedUser(userInitials) {
     // Action to take if user clicked OK
 
     try {
-        spinner.classList.remove("d-none");
+        spinner1.classList.remove("d-none");
+        spinner2.classList.remove("d-none");
 
         const dateString = dateToDateString(MyApp.selectedDate);
 
@@ -427,7 +432,7 @@ async function changeAssignedUser(userInitials) {
         if (response.ok) {
             const dbResponse = await response.json();
             Object.entries(dbResponse).forEach(([key, value]) => {
-                updateUserStyle(key, value);
+                updateUserStyle('assigned', key, value);
 
             });
 
@@ -441,7 +446,8 @@ async function changeAssignedUser(userInitials) {
     } catch (error) {
         console.error(`Error adding user:`, error);
     } finally {
-        spinner.classList.add("d-none");
+        spinner1.classList.add("d-none");
+        spinner2.classList.add("d-none");
         MyApp.roomSelection = [];
         disableButtonMenuDropdowns();
 

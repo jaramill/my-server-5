@@ -152,8 +152,6 @@
             </g>
           </svg>
           Assign User
-          <span id="assign-user-spinner" class="spinner-border spinner-border-sm d-none" role="status"
-            aria-hidden="true"></span>
         </button>
         <ul class="dropdown-menu" id="assign-user-dropdown">
 
@@ -183,8 +181,6 @@
             </g>
           </svg>
           Add note
-          <span id="add-notes-spinner" class="spinner-border spinner-border-sm d-none" role="status"
-            aria-hidden="true"></span>
         </button>
         <ul class="dropdown-menu">
           <li><a class="dropdown-item" href="#">Add note for today</a></li>
@@ -221,8 +217,6 @@
             </g>
           </svg>
           Change Occupancy
-          <span id="occupancy-spinner" class="spinner-border spinner-border-sm d-none" role="status"
-            aria-hidden="true"></span>
         </button>
         <ul class="dropdown-menu" id="occupancy-dropdown">
 
@@ -247,8 +241,7 @@
             </g>
           </svg>
           Change Cleaning
-          <span id="cleaning-spinner" class="spinner-border spinner-border-sm d-none" role="status"
-            aria-hidden="true"></span>
+
         </button>
         <ul class="dropdown-menu" id="cleaning-dropdown">
 
@@ -260,35 +253,6 @@
         <input class="form-check-input border border-dark" type="checkbox" role="switch" id="select-multiple">
         <label class="form-check-label" for="select-multiple">Bulk Select</label>
       </div>
-
-      <!-- <div class="dropdown">
-
-            <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"
-              aria-expanded="false">
-
-              <span class="d-md-none">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-                  class="bi bi-three-dots-vertical" viewBox="0 0 16 16">
-                  <path
-                    d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0" />
-                </svg>
-              </span>
-              <span class="d-none d-md-inline">Bulk Actions</span>
-
-            </button>
-            <ul class="dropdown-menu">
-              <li><button class="dropdown-item" type="button" data-bs-toggle="collapse" data-bs-target="#changeCleaning"
-                  aria-expanded="true" aria-controls="changeCleaning" id="changeCleaning">Change Cleaning
-                  State</button></li>
-              <hr class="dropdown-divider">
-              <li><button class="dropdown-item" type="button" data-bs-toggle="collapse" data-bs-target="#changeOccupancy"
-                  aria-expanded="true" aria-controls="changeOccupancy" id="changeOccupancy">Change Occupancy</button></li>
-              <hr class="dropdown-divider">
-              <li><button class="dropdown-item" type="button" data-bs-toggle="collapse" data-bs-target="#AssignToUser"
-                  aria-expanded="true" aria-controls id="assignToUser">Assign to user</button></li>
-            </ul>
-          </div> -->
-
 
     </div>
 
@@ -351,18 +315,25 @@
         </div>
       </div> -->
   <div class="tab-content mb-2" id="my-tabContent">
-    <div class="one-thou-px-wrapper tab-pane fade show active" id="map-view" role="tabpanel"
+    <div class="one-thou-px-wrapper position-relative tab-pane fade show active" id="map-view" role="tabpanel"
       aria-labelledby="map-view-tab">
 
+      <div class="position-absolute w-100 d-flex justify-content-center">
+        <span id="map-view-spinner" class="spinner-border  text-primary d-none" role="status" aria-hidden="true"></span>
+      </div>
       <!-- <button id="myButton">Click Me</button> -->
-      
-      <div class="fade-item" id="map-view-contents"> 
+
+      <div class="fade-item" id="map-view-contents">
 
       </div>
     </div>
 
-    <div class="container tab-pane fade" id="list-view" role="tabpanel" aria-labelledby="list-view-tab">
+    <div class="container position-relative tab-pane fade" id="list-view" role="tabpanel" aria-labelledby="list-view-tab">
       <div class="fade-item" id="list-view-contents">
+
+        <div class="position-absolute w-100 d-flex justify-content-center">
+          <span id="list-view-spinner" class="spinner-border text-primary d-none" role="status" aria-hidden="true"></span>
+        </div>
 
         <div class=" mt-2">
           <div class=" mb-1">Sort rows by clicking on header</div>
@@ -396,7 +367,7 @@
         <div class="accordion-item">
           <div id="changeCleaning" class="accordion-collapse collapse show" data-bs-parent="#myExternalAccordion">
             <div class="accordion-body">
-              <strong>Content for Item #1.</strong> 
+              <strong>Content for Item #1.</strong>
             </div>
           </div>
         </div>

@@ -392,9 +392,9 @@ async function assignSticky() {
 
 
     //to test spinner
-    // app.use((req, res, next) => {
-    //   setTimeout(next, 1000);
-    // });
+    app.use((req, res, next) => {
+      setTimeout(next, 1000);
+    });
 
     // API Routes
 
