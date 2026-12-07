@@ -1,4 +1,4 @@
-
+    
 
 // Fetch and display users
 
@@ -7,7 +7,7 @@ document.getElementById('users-nav-button').addEventListener('click', async func
 
     const users = await fetchUsers();// Your custom code here (e.g., fetch data, log events)
 
-    const userTable = document.getElementById('userTable');
+    const userTable = document.getElementById('user-table');
     const userTableBody = userTable.getElementsByTagName("tbody")[0];
     
     let tableHTML = '';
@@ -19,42 +19,34 @@ document.getElementById('users-nav-button').addEventListener('click', async func
 
 
 });
-async function fetchUsers() {
-    
-    try {
-        const response = await fetch(`/api/users`);
-        if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-        const users = await response.json();
 
-        return users;
-
-        } catch (error) {
-            console.error('Error fetching users:', error);
-    }
-}
 
 function makeUserHtml(user){
     const userHtml =`
         <tr data-id="${user.id}">
-            <td class="ps-4">
-            <div class="d-flex align-items-center">
-                <div class="placeholder text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3"
-                            style="width: 40px; height: 40px; background-color: ${user.avatar_color}; flex-shrink: 0">${user.initials}
+            <td class="ps-2" data-label="Name: ">
+            <div class="d-inline-flex align-items-center gap-2">
+                <div class=" rounded-circle d-flex align-items-center justify-content-center fw-bold thirty-two-by-thirty-two"
+                         style="background-color: ${user.avatar_color}; color: ${getContrastTextColor(user.avatar_color)}">${user.initials}
                 </div>
-                <div class="editable fw-bold text-dark" data-field="name">${user.name}
+                <div class="fw-bold text-dark" data-field="name">${user.name}
                 </div>
             </div>
             </td>
             
-            <td>
-                <div class="editable fw-bold text-dark" data-field="initials">${user.initials}
+            <td data-label="Initials: ">
+                <span class="editable fw-bold text-dark" data-field="initials">${user.initials}
+                </span>
+            </td>
+            <!--<td class="d-none d-md-table-cell"><span class="editable-color" data-field="avatar_color">${user.avatar_color}</span>
+            </td>-->
+            <td data-label="Avatar Color: ">
+                <div class="d-inline-flex align-items-center gap-2 editable-color" data-field="avatar_color">
+                 
+                    <span>${user.avatar_color}</span>
                 </div>
             </td>
-            <td><span class="editable-color" data-field="avatar_color">${user.avatar_color}</span>
-            </td>
-            <td class="text-end text-nowrap pe-4">
+            <td data-label="Actions: " class="text-end text-nowrap pe-2">
                 
                 <button class="btn btn-sm me-1 btn-outline-secondary  edit-btn">Edit
                 </button>
@@ -75,13 +67,13 @@ function makeUserHtml(user){
 }
 
 // Handle form submission
-const userForm = document.getElementById("userForm");
+const userForm = document.getElementById("user-form");
 userForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const spinner = document.getElementById('userFormBtnSpinner');
 
-    const name = document.getElementById('name').value;
+    const name = document.getElementById('user-name').value;
     const initials = document.getElementById('initials').value;
     const avatar_color = document.getElementById('avatar-color').value;
     try {
@@ -95,12 +87,12 @@ userForm.addEventListener('submit', async (e) => {
         if (response.ok) {
             userForm.reset();
             const dataObject = await response.json();
-            const userTable = document.getElementById('userTable');
+            const userTable = document.getElementById('user-table');
             const userTableBody = userTable.getElementsByTagName("tbody")[0];
             userTableBody.innerHTML += makeUserHtml(dataObject);
             //fetchUsers(); // Refresh list
 
-            const formElement = document.getElementById('collapseFormUser');
+            const formElement = document.getElementById('collapse-form-user');
             const bsCollapse = bootstrap.Collapse.getOrCreateInstance(formElement);
             bsCollapse.hide();
         } else {
@@ -129,7 +121,7 @@ async function deleteUser(id) {
             if (!deleteResponse.ok) {
                 throw new Error('Delete failed')
             }  
-                const userTable = document.getElementById('userTable');
+                const userTable = document.getElementById('user-table');
                 userTable.querySelector(`[data-id="${id}"]`).remove();
 
             console.log("User deleted.");
@@ -146,7 +138,7 @@ async function deleteUser(id) {
 
 }
 
-document.getElementById('userTable').addEventListener('click', function (e) {
+document.getElementById('user-table').addEventListener('click', function (e) {
     const target = e.target;
     const row = target.closest('tr');
     if (!row) return;
@@ -169,7 +161,7 @@ document.getElementById('userTable').addEventListener('click', function (e) {
             cell.innerHTML = `<input type="text" class="form-control form-control-sm" value="${currentText}">`;
         });
 
-        editAvatarColor.dataset.originalValue = editAvatarColor.innerText.trim();
+        editAvatarColor.dataset.originalValue = editAvatarColor.innerText;
         const currentText = editAvatarColor.innerText;
         editAvatarColor.innerHTML = `
             <input type="color" class="form-control form-control-color" value="${currentText}">`;
@@ -242,7 +234,11 @@ document.getElementById('userTable').addEventListener('click', function (e) {
             // Revert back to original saved text value
             cell.innerText = cell.dataset.originalValue;
         });
-        editAvatarColor.innerText = editAvatarColor.dataset.originalValue;
+        
+        editAvatarColor.innerHTML = `
+            <span>${editAvatarColor.dataset.originalValue}</span>`;
+        
+    
         // Reset visible action buttons
         editBtn.classList.remove('d-none');
         saveBtn.classList.add('d-none');

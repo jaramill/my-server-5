@@ -2,110 +2,88 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cleaning App</title>
-    <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" 
-            integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous"> -->
 
-    <link href="css/style.css" rel="stylesheet">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link id="theme-styles" href="css/style.css" rel="stylesheet">
 
-    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+
+    <link rel="icon" type="image/x-icon" href="images/clipboard-check.ico">
+    <!--<link rel="stylesheet" href="/icons/bootstrap-icons.css">-->
+
     <script src="js/bootstrap.bundle.min.js" type="text/javascript" defer></script>
-    <script src="js/common.js" type="text/javascript"></script>
+    <script src="js/common.js" type="text/javascript" defer></script>
 
-    <script src="js/users.js" type="text/javascript" defer></script>
     <script src="js/uploads.js" type="text/javascript" defer></script>
+    <script src="js/parsing.js" type="text/javascript" defer></script>
+    <script src="js/users.js" type="text/javascript" defer></script>
     <script src="js/states.js" type="text/javascript" defer></script>
+    <script src="js/settings.js" type="text/javascript" defer></script>
 
+    <title>FRC</title>
 
 </head>
 
-<body style="background-color: #eee">
-    <nav class="navbar navbar-expand sticky-top bg-light">
-        <div class="container" style="max-width: 950px">
+<body>
+    <div class="sticky-top"></div>
+    <nav class="navbar navbar-expand py-1">
+        <div class="container-fluid">
+
             <!-- Brand/Logo -->
             <a class="navbar-brand d-none d-md-block" href="#">
-                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-clipboard-check" viewBox="0 0 16 16">
-                    <path fill-rule="evenodd" d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
-                    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z"/>
-                    <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z"/>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                    class="bi bi-clipboard-check" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd"
+                        d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0" />
+                    <path
+                        d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z" />
+                    <path
+                        d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z" />
                 </svg>
                 FRC
             </a>
 
-            <!-- Toggler for Mobile View -->
-            <!-- <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button> -->
 
             <!-- Links always stay inline, even on small screens -->
-            <div class="container" style="max-width: 600px;">
-                <ul class="nav nav-underline nav-fill" id="myTab" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <a class="nav-link" href="index.html">Map</a>
-                    </li>
-                    <!--<li class="nav-item" role="presentation">
-                        <button class="nav-link" id="mapView-tab" data-bs-toggle="tab" data-bs-target="#mapView"
-                            type="button" role="tab" aria-controls="mapView" aria-selected="true">Map</button>
-                    </li>-->
-                    <!-- <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="listView-tab" data-bs-toggle="tab" data-bs-target="#listView"
-                            type="button" role="tab" aria-controls="listView" aria-selected="false">List</button>
-                    </li> -->
-                    <li class="nav-item" role="presentation">
-                        <a class="nav-link disabled" href="index.html">List</a>
-                    </li>
-                    </li>
-                    <a class="nav-link" href="#">Plan</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="configuration.html">
-                            <span class="d-inline d-md-none">Config</span>
 
-                            <!-- This text shows ONLY on desktop (hidden on mobile, blocks/inlines on medium screens and up) -->
-                            <span class="d-none d-md-inline">Configuration</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
+            <ul class="nav nav-underline nav-fill gap-3 gap-md-5 mb-2 mb-lg-0" id="my-tab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link" href="index.html">Map</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="index.html#list-view">List</a>
 
-            <!-- <ul class="navbar-nav mb-lg-0"> -->
-            <div>
-                <ul class="navbar-nav">
-                    <li class="nav-item dropdown me-auto">
-                        <a class="nav-link dropdown-toggle py-1" href="#" id="navbarDropdown" role="button"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            <!-- <div class="profile-pic">
-              <img src="https://source.unsplash.com/250x250?girl" alt="Profile">
-            </div> -->
-                            <!-- You can also use icon as follows: -->
-                            <!--  <i class="fas fa-user"></i> -->
-                            <div class="d-inline-flex bg-primary placeholder text-white rounded-circle align-items-center justify-content-center fw-bold"
-                                style="width: 40px; height: 40px ">
-                                JD
-                            </div>
+                </li>
+                </li>
+                <a class="nav-link" href="index.html#plan">Plan</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="configuration.html">
 
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                            <!-- <li><a class="dropdown-item" href="#"><i class="fas fa-sliders-h fa-fw"></i> Account</a></li> -->
-                            <!-- <li><a class="dropdown-item" href="#"><i class="fas fa-cog fa-fw"></i> Settings</a></li> -->
-                            <li><a class="dropdown-item" href="#"></i> Account</a></li>
-                            <li><a class="dropdown-item" href="#"></i> Settings</a></li>
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-                            <!-- <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt fa-fw"></i> Log Out</a></li>-->
-                            <li><a class="dropdown-item" href="#"></i> Log Out</a></li>
+                        <!-- This text shows ONLY on desktop (hidden on mobile, blocks/inlines on medium screens and up) -->
+                        <span>Configuration</span>
+                    </a>
+                </li>
+            </ul>
 
-                        </ul>
-                    </li>
-                </ul>
-            </div>
+            <!-- user login -->
+
+            <ul class="navbar-nav">
+                <li class="nav-item dropdown">
+                    <button id="login-btn"
+                        class="btn btn-primary btn-sm dropdown-toggle d-inline-flex align-items-center justify-content-center"
+                        data-bs-toggle="dropdown">
+                        Login
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" id="login-dropdown"></ul>
+                </li>
+            </ul>
+
         </div>
     </nav>
+    </div>
 
     <div class="container">
         <div class="my-2">
@@ -142,8 +120,7 @@
 
                         <!-- Uploads -->
 
-
-                        <div class="py-2">
+                        <!-- <div class="py-2">
                             <label for="file-input" class="form-label">Preview CampBrain csv file</label>
                             <input class="form-control" type="file" id="file-input">
                             <div class="py-2">
@@ -154,16 +131,41 @@
                                         aria-label="Close"></button>
                                 </div>
                             </div>
+                        </div> -->
+
+
+                        <div class="py-2">
+                            Upload CampBrain occupancy files (.csv)
+                            <div class="input-group mt-2">
+                                <label for="file-input-multiple" class="input-group-text">Upload</label>
+                                <input class="form-control" type="file" id="file-input-multiple" multiple>
+
+                            </div>
+                            <div id="uploadBtnSpinnerMultiple" class="spinner-border spinner-border-sm d-none"
+                                role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <div id="alert-element-multiple"
+                                class="alert alert-warning alert-dismissible fade show d-none" role="alert">
+                                <span id="alert-text-multiple"></span>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"
+                                    aria-label="Close"></button>
+
+                            </div>
+
+                        </div>
+                        <div id="hidden-div-multiple-upload" class="d-none">
+                            <div class="my-2">
+                                <span id="multiple-file-message"></span>
+
+                            </div>
                         </div>
                         <div id="hidden-div" class="d-none">
 
-                            <div class="py-2">
-                                <button type="button" class="btn btn-primary upload-csv-button">
-                                    <span id="uploadBtnSpinner" class="spinner-border spinner-border-sm d-none"
-                                        role="status" aria-hidden="true"></span>Upload csv and
-                                    occupancy
-                                </button>
-                                <button type="button" class="btn btn-secondary preview-button">Close Preview</button>
+                            <div class="mt-2 d-flex">
+
+                                <button type="button" class="btn btn-secondary preview-button ms-auto">Close
+                                    View</button>
                             </div>
                             <nav>
                                 <ul class="nav nav-tabs" role="tablist">
@@ -220,46 +222,26 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="py-2">
-                                <button type="button" class="btn btn-primary upload-csv-button">Upload csv and occupancy
-                                    </button>
-                                <button type="button" class="btn btn-secondary preview-button">Close Preview</button>
-                            </div>
-                        </div>
+                            <div class="mt-2 d-flex">
 
-                        <div class="py-2">
-                            <label for="file-input-multiple" class="form-label">Upload multiple files</label>
-                            <input class="form-control" type="file" id="file-input-multiple" multiple>
-                            <div class="py-2">
-                                <div id="alert-element-multiple" class="alert alert-warning alert-dismissible fade show d-none"
-                                    role="alert">
-                                    <span id="alert-text-multiple"></span>
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert"
-                                        aria-label="Close"></button>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="hidden-div-multiple" class="d-none">
-                             <div class="py-2">
-                                    <span id="multiple-file-message"></span>
-                                    <span id="uploadBtnSpinnerMultiple" class="spinner-border spinner-border-sm d-none"
-                                        role="status" aria-hidden="true"></span>
+                                <button type="button" class="btn btn-secondary preview-button ms-auto">Close
+                                    View</button>
                             </div>
                         </div>
                         <div class="mt-2">
                             <div>
                                 <h6>Uploaded files</h6>
                             </div>
-                            <div class="table-responsive">
-                                <table id="uploadsTable"
-                                    class="table table-hover table-striped table-bordered align-middle mb-0">
+                            <div class="table-stacked">
+                                <table id="uploads-table"
+                                    class="table w-auto table-hover table-striped table-bordered align-middle mb-0">
                                     <thead>
                                         <tr>
-                                            <th scope="col" class="ps-4">File name</th>
+                                            <th scope="col" class="ps-2">File name</th>
                                             <th scope="col">Month</th>
-                                            <th scope="col">Date Generated</th>
+                                            <th scope="col">Date generated</th>
                                             <th scope="col">Date uploaded</th>
-                                            <th scope="col" class="text-end pe-4">Actions</th>
+                                            <th scope="col" class="text-end pe-2">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -268,21 +250,11 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="py-2 d-flex justify-content-between align-items-center">
+                            <div class="my-2 d-flex justify-content-between align-items-center">
 
                                 <small id="upload-table-count" class="text-muted"></small>
                             </div>
-                            <div class="card">
-                                <div class="card-body">
-                                    <p>Dates are obtained from the first line that contains the text "1,2,3". The first comma separated value in that line
-                                        must contain month and year like so: Sep-2026, Sep-26, 2026-09,
-                                        2026-Sep. The separator can also be space, comma, or slash</p>
-                                    <p>Occupancy data is obtained from lines that contain text "Room" (case insensitive).
-                                        Values like XX, XY, X, -, (called 'cbr_id's here) are mapped to occupancy states according to
-                                        the occupancy states table.</p>
-                                    <p>The legend is extracted from the first line enclosed by double quotes which contains the text "Legend".</p>
-                                </div>
-                            </div>    
+
                         </div>
                     </div>
                     <div class="tab-pane fade" id="users" role="tabpanel" aria-labelledby="users-nav-button">
@@ -291,57 +263,56 @@
 
 
                         <div class="mt-2">
-                            <div class="table-responsive">
-                                <table id="userTable"
-                                    class="table table-bordered table-hover table-striped align-middle mb-0">
+                            <div class="table-stacked">
+                                <table id="user-table"
+                                    class="table w-auto table-bordered table-hover table-striped align-middle mb-0">
                                     <thead>
                                         <tr>
-                                            <th scope="col" class="ps-4 w-25">Name</th>
-                                            <th scope="col" class="w-25">Initials<span class="text-danger">&nbsp*</span>
-                                            </th>
-                                            <th scope="col" class="w-25">Avatar Color</th>
-                                            <th scope="col" class="text-end pe-4 w-25">Actions</th>
+                                            <th scope="col" class="ps-2">Name</th>
+                                            <th scope="col">Initials</th>
+                                            <th scope="col">Avatar Color</th>
+                                            <th scope="col" class="text-end pe-2">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="text-danger"><small>* required, must be unique</small></div>
-                            <div class="d-flex justify-content-between align-items-center">
+                            <!-- <div class="text-danger"><small>* required, must be unique</small></div> -->
+                            <div class="d-flex mt-3 justify-content-between align-items-center">
                                 <small id="user-table-count" class="text-muted"></small>
-                                <button type="button" class="btn btn-primary btn-sm rounded-2" data-bs-toggle="collapse"
-                                    data-bs-target="#collapseFormUser">Add New User</button>
+                                <button type="button" class="btn btn-primary btn-sm dropdown-toggle"
+                                    data-bs-toggle="collapse" data-bs-target="#collapse-form-user">Add New User</button>
 
                             </div>
-                            <div class="collapse mt-2" id="collapseFormUser">
+                            <div class="collapse mt-2" id="collapse-form-user">
                                 <div class="card card-body">
                                     <!-- The Form -->
-                                    <form id="userForm">
-                                        <div class="row align-items-center">
-                                            <div class="col">
-                                                <label for="inlineName" class="form-label">Name</label>
-                                                <input type="text" class="form-control" id="name">
-                                            </div>
-                                            <div class="col">
-                                                <label for="inlineName" class="form-label">Initials<span
-                                                        class="text-danger">&nbsp*</span></label>
-                                                <input type="text" class="form-control" id="initials" required>
-                                            </div>
-                                            <div class="col">
-                                                <label for="themeColorPicker" class="form-label">Avatar color</label>
-                                                <input type="color" class="form-control form-control-color"
-                                                    id="avatar-color" value="#563d7c" title="Choose avatar color">
-                                            </div>
-                                            <div class="col text-end">
-                                                <button id="add-user" type="submit" class="btn btn-primary">
-                                                    <span id="userFormBtnSpinner"
-                                                        class="spinner-border spinner-border-sm d-none" role="status"
-                                                        aria-hidden="true"></span>
-                                                    Submit
-                                                </button>
-                                            </div>
+                                    <form id="user-form">
+
+                                        <div>
+                                            <label for="user-name" class="form-label">Name</label>
+                                            <input type="text" class="form-control" id="user-name">
                                         </div>
+                                        <div>
+                                            <label for="initials" class="form-label">Initials</label>
+                                            <input type="text" class="form-control" id="initials" required>
+                                        </div>
+                                        <div>
+                                            <label for="avatar-color" class="form-label">Avatar color</label>
+                                            <input type="color" class="form-control form-control-color"
+                                                id="avatar-color" value="#563d7c" title="Choose avatar color">
+                                        </div>
+
+                                        <div class="d-flex justify-content-end mt-1">
+                                            <button id="add-user" type="submit" class="btn btn-primary btn-sm">
+                                                <span id="userFormBtnSpinner"
+                                                    class="spinner-border spinner-border-sm d-none" role="status"
+                                                    aria-hidden="true"></span>
+                                                Submit
+                                            </button>
+                                        </div>
+
                                     </form>
                                 </div>
                             </div>
@@ -355,15 +326,33 @@
 
                         <!-- occupancy states -->
 
-                        <div class="py-2">
+                        <div class="my-2">
                             <h5>Occupancy States</h5>
                         </div>
-                        <div class="table-responsive">
-                            <table id="occupancyTable" class="table table-hover align-middle mb-0">
+                        <div class="table-stacked mb-2">
+                            <table id="occupancy-table"
+                                class="table w-auto table-bordered table-hover table-striped align-middle mb-0">
                                 <thead>
                                     <tr>
-                                        <th scope="col" class="ps-4">Properties and values</th>
-                                        <th scope="col" class="text-end pe-4">Preview/Actions</th>
+                                        <!-- <th scope="col" class="ps-2">Name<span class="text-danger">&nbsp*</span></th> -->
+                                        <th scope="col" class="ps-2">Name</th>
+                                        <th scope="col" class="ps-2">Color</th>
+                                        <th scope="col" class="ps-2">Icon</th>
+                                        <th scope="col" class="ps-2">
+                                            <span tabindex="0" role="button" style="cursor: pointer;"
+                                                data-bs-toggle="popover" data-bs-placement="top"
+                                                data-bs-trigger="hover focus"
+                                                data-bs-content="Stays on indefinitely until another state is selected (does not expire midnight)">
+                                                Sticky
+                                            </span>
+                                        </th>
+                                        <th scope="col" class="ps-2">
+                                            CBR ID
+                                        </th>
+                                        <th scope="col" class="ps-2">
+                                            Priority
+                                        </th>
+                                        <th scope="col" class="text-end pe-2">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -373,98 +362,107 @@
                             </table>
                         </div>
 
-                        <div class="small text-danger">* required for csv parsing (cbr id -> state)</div>
-                        <div class="small text-primary">** required, must be unique</div>
-                        <div class="d-flex justify-content-between align-items-center">
+
+                        <div class="d-flex gap-2 mt-3 justify-content-between align-items-center">
                             <small id="occupancy-table-count" class="text-muted"></small>
-                            <button type="button" class="btn btn-primary btn-sm rounded-2" data-bs-toggle="collapse"
-                                data-bs-target="#collapseFormOccupancy">Add New Occupancy State</button>
+                            <button type="button" class="btn btn-primary btn-sm dropdown-toggle"
+                                data-bs-toggle="collapse" data-bs-target="#collapse-form-occupancy">Add New Occupancy
+                                State</button>
 
                         </div>
-                        <div class="collapse mt-2" id="collapseFormOccupancy">
+                        <div class="collapse mt-2" id="collapse-form-occupancy">
                             <div class="card card-body">
                                 <!-- The Form -->
-                                <form id="occupancyForm">
+                                <form id="occupancy-form">
                                     <div>
-                                        <label for="inlineName" class="form-label">State<span
-                                                class="text-primary">&nbsp**</span></label>
-                                        <input type="text" class="form-control" id="occupancy-state" required>
+                                        <label for="occupancy-name" class="form-label">Name (must be unique)</label>
+                                        <input type="text" class="form-control" id="occupancy-name" required>
+                                    </div>
+                                    <div>
+                                        <label for="occupancy-color" class="form-label">
+                                            Color</label>
+                                        <input type="color" class="form-control form-control-color" id="occupancy-color"
+                                            value="#d3d3d3" title="Choose Color">
+                                    </div>
+                                    <div>
+                                        <label for="occupancy-svg-uploader" class="form-label">Upload Icon
+                                            (.svg):</label>
+                                        <div class="input-group input-group-sm">
+                                            <input class="form-control" type="file" id="occupancy-svg-uploader" ,
+                                                accept=".svg, image/svg+xml" onclick="resetInput(this)"
+                                                onchange="handleFileSelect(this, 'occupancy-svg-preview', 'occupancy-svg-clear-btn-')">
 
+                                            <button class="btn btn-outline-secondary d-none" type="button"
+                                                id="${category}-svg-clear-btn-${state.id}"
+                                                onclick="clearSvgUploaderAndPreview(this, 'occupancy-svg-uploader','ocupancy-svg-preview')">
+                                                Clear
+                                            </button>
+                                        </div>
+                                        <div class="forty-by-forty-icon-parent p-1" tabindex="0" role="button"
+                                            class="p-3 border bg-light" data-bs-toggle="popover" data-bs-placement="top"
+                                            data-bs-trigger="hover focus" data-bs-content="" id="occupancy-svg-preview">
+                                        </div>
                                     </div>
-                                    <div class="mt-2">
-                                        <label for="inlineName" class="form-label">cbr id<span
-                                                class="text-danger">&nbsp*</span></label>
-                                        <input type="text" class="form-control" value="n/a" id="occupancy-cbr-id"
-                                            required>
-                                    </div>
-                                    <div class="mt-2">
-                                        <label for="inlineName" class="form-label">Abbreviation</label>
-                                        <input type="text" class="form-control" id="occupancy-abbreviation">
-                                    </div>
-                                    <div class="mt-2">
-                                        <label for="inlineName" class="form-label">Priority</label>
-                                        <input type="number" class="form-control" id="occupancy-priority">
-                                    </div>
-                                    <div class="mt-2">
-                                        <label for="inlineName" class="form-label">Description</label>
-                                        <input type="text" class="form-control" id="occupancy-description">
-                                    </div>
-                                    <div class="mt-2">
-                                        <label for="themeColorPicker" class="form-label">Background color</label>
-                                        <input type="color" class="form-control form-control-color form-check-inline"
-                                            id="occupancy-background-color" value="#ffffff"
-                                            title="Choose background color">
-                                    </div>
-                                    <div class="pt-2">
-                                        <input class="form-check-input" type="checkbox" value="" id="occupancy-border">
-                                        <label class="form-check-label" for="occupancy-border">Add 5-pixel
-                                            border</label>
-                                    </div>
-                                    <div class="pt-2">
-                                        <label for="themeColorPicker" class="form-label">Border color</label>
-                                        <input type="color" class="form-control form-control-color form-check-inline"
-                                            id="occupancy-border-color" value="#563d7c" title="Choose border color">
-                                    </div>
-                                    <div class="pt-2">
-                                        <input class="form-check-input" type="checkbox" value="" id="occupancy-stripes">
-                                        <label class="form-check-label" for="occupancy-border">Add diagonal
-                                            stripes</label>
-                                    </div>
-                                    <div class="pt-2">
-                                        <label for="themeColorPicker" class="form-label">Stripes color</label>
-                                        <input type="color" class="form-control form-control-color form-check-inline"
-                                            id="occupancy-stripes-color" value="" title="Choose stripes color">
 
+                                    <div class="form-check">
+                                        <input class="form-check-input border-dark" type="checkbox" value=""
+                                            id="occupancy-sticky">
+                                        <label class="form-check-label" for="occupancy-sticky">
+                                            Sticky
+                                        </label>
                                     </div>
-                                    <div class="pt-2">
-                                        <button id="add-occupancy-state" type="submit" class="btn btn-primary">
+                                    <div>
+                                        <label for="occupancy-cbr-id" class="form-label">CBR ID</label>
+                                        <input type="text" class="form-control" id="occupancy-cbr-id">
+                                    </div>
+                                    <div>
+                                        <label for="occupancy-priority" class="form-label">Priority</label>
+                                        <input type="text" class="form-control" id="occupancy-priority">
+                                    </div>
+
+                                    <div class="d-flex justify-content-end mt-1">
+                                        <button id="add-occupancy-state" type="submit" class="btn btn-primary btn-sm ">
                                             <span id="occupancyFormBtnSpinner"
                                                 class="spinner-border spinner-border-sm d-none" role="status"
                                                 aria-hidden="true"></span>
                                             Submit
                                         </button>
                                     </div>
+
                                 </form>
                             </div>
                         </div>
-                        <div class="py-2">
-                        </div>
-                        <div class="card">
-                                <div class="card-body">
-                                    <p> To show both occupancy and cleaning states in a rectangle, the rectange for cleaning state is made smaller with padding so that occupancy shows as a border</p>
-                                </div>
-                            </div>  
+
+
                         <!-- cleaning states -->
 
-                        <div class="pt-4">
+                        <div class="my-2">
                             <h5>Cleaning States</h5>
                         </div>
-                        <div class="table-responsive">
-                            <table id="cleaningTable" class="table table-hover align-middle mb-0">
+                        <div class="table-stacked mb-2">
+                            <table id="cleaning-table"
+                                class="table w-auto table-bordered table-hover table-striped align-middle mb-0">
                                 <thead>
                                     <tr>
-                                        <th scope="col" class="ps-4">Properties and values</th>
-                                        <th scope="col" class="text-end pe-4">Preview / Actions</th>
+                                        <!-- <th scope="col" class="ps-2">Name<span class="text-danger">&nbsp*</span></th> -->
+                                        <th scope="col" class="ps-2">Name</th>
+                                        <th scope="col" class="ps-2">Color</th>
+                                        <th scope="col" class="ps-2">Icon</th>
+                                        <th scope="col" class="ps-2">
+                                            <span tabindex="0" role="button" style="cursor: pointer;"
+                                                data-bs-toggle="popover" data-bs-placement="top"
+                                                data-bs-trigger="hover focus"
+                                                data-bs-content="Stays on indefinitely until another state is selected (non-sticky states expire midnight)">
+                                                Sticky
+                                            </span>
+                                        </th>
+                                        <th scope="col" class="ps-2">
+                                            CBR ID
+                                        </th>
+                                        <th scope="col" class="ps-2">
+                                            Priority
+                                        </th>
+                                        <th scope="col" class="text-end pe-2">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -474,78 +472,208 @@
                             </table>
                         </div>
 
-                        <div class="small text-primary">** required, must be unique</div>
-                        <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex gap-2 mt-3 justify-content-between align-items-center">
                             <small id="cleaning-table-count" class="text-muted"></small>
-                            <button type="button" class="btn btn-primary btn-sm rounded-2" data-bs-toggle="collapse"
-                                data-bs-target="#collapseFormCleaning">Add New Cleaning State</button>
+                            <button type="button" class="btn btn-primary btn-sm dropdown-toggle"
+                                data-bs-toggle="collapse" data-bs-target="#collapse-form-cleaning">Add New Cleaning
+                                State</button>
 
                         </div>
-                        <div class="collapse mt-2" id="collapseFormCleaning">
+                        <div class="collapse mt-2" id="collapse-form-cleaning">
                             <div class="card card-body">
                                 <!-- The Form -->
-                                <form id="cleaningForm">
+                                <form id="cleaning-form">
+                                    <div>
+                                        <label for="cleaning-name" class="form-label">Name (must be unique)</label>
+                                        <input type="text" class="form-control" id="cleaning-name" required>
+                                    </div>
+                                    <div>
+                                        <label for="cleaning-color" class="form-label">
+                                            Color</label>
+                                        <input type="color" class="form-control form-control-color" id="cleaning-color"
+                                            value="#d3d3d3" title="Choose color">
+                                    </div>
 
                                     <div>
-                                        <label for="inlineName" class="form-label">State<span
-                                                class="text-primary">&nbsp**</span></label>
-                                        <input type="text" class="form-control" id="cleaning-state" required>
+                                        <label for="cleaning-svg-uploader" class="form-label">Upload Icon
+                                            (.svg):</label>
+                                        <div class="input-group input-group-sm">
+                                            <input class="form-control" type="file" id="cleaning-svg-uploader" ,
+                                                accept=".svg, image/svg+xml" onclick="resetInput(this)"
+                                                onchange="handleFileSelect(this, 'cleaning-svg-preview', 'cleaning-svg-clear-btn-')">
 
+                                            <button class="btn btn-outline-secondary d-none" type="button"
+                                                id="${category}-svg-clear-btn-${state.id}"
+                                                onclick="clearSvgUploaderAndPreview(this, 'cleaning-svg-uploader','ocupancy-svg-preview')">
+                                                Clear
+                                            </button>
+                                        </div>
+                                        <div class="forty-by-forty-icon-parent p-1" tabindex="0" role="button"
+                                            class="p-3 border bg-light" data-bs-toggle="popover" data-bs-placement="top"
+                                            data-bs-trigger="hover focus" data-bs-content="" id="cleaning-svg-preview">
+                                        </div>
                                     </div>
-                                    <div class="mt-2">
-                                        <label for="inlineName" class="form-label">Abbreviation</label>
-                                        <input type="text" class="form-control" id="cleaning-abbreviation">
-                                    </div>
-                                    <div class="mt-2">
-                                        <label for="inlineName" class="form-label">Priority</label>
-                                        <input type="number" class="form-control" id="cleaning-priority">
-                                    </div>
-                                    <div class="mt-2">
-                                        <label for="inlineName" class="form-label">Description</label>
-                                        <input type="text" class="form-control" id="cleaning-description">
-                                    </div>
-                                    <div class="mt-2">
-                                        <label for="themeColorPicker" class="form-label">Background color</label>
-                                        <input type="color" class="form-control form-control-color form-check-inline"
-                                            id="cleaning-background-color" value="#ffffff"
-                                            title="Choose background color">
-                                    </div>
-                                    <div class="pt-2">
-                                        <input class="form-check-input" type="checkbox" value="" id="cleaning-border">
-                                        <label class="form-check-label" for="cleaning-border">Add 5-pixel border</label>
-                                    </div>
-                                    <div class="pt-2">
-                                        <label for="themeColorPicker" class="form-label">Border color</label>
-                                        <input type="color" class="form-control form-control-color form-check-inline"
-                                            id="cleaning-border-color" value="#563d7c" title="Choose border color">
-                                    </div>
-                                    <div class="pt-2">
-                                        <input class="form-check-input" type="checkbox" value="" id="cleaning-stripes">
-                                        <label class="form-check-label" for="cleaning-border">Add diagonal
-                                            stripes</label>
-                                    </div>
-                                    <div class="pt-2">
-                                        <label for="themeColorPicker" class="form-label">Stripes color</label>
-                                        <input type="color" class="form-control form-control-color form-check-inline"
-                                            id="cleaning-stripes-color" value="" title="Choose stripes color">
 
+                                    <div class="form-check">
+                                        <input class="form-check-input border-dark" type="checkbox" value=""
+                                            id="cleaning-sticky">
+                                        <label class="form-check-label" for="cleaning-sticky">
+                                            Sticky
+                                        </label>
                                     </div>
-                                    <div class="pt-2">
-                                        <button id="add-cleaning-state" type="submit" class="btn btn-primary">
+                                    <div>
+                                        <label for="cleaning-cbr-id" class="form-label">CBR ID</label>
+                                        <input type="text" class="form-control" id="cleaning-cbr-id">
+                                    </div>
+                                    <div>
+                                        <label for="cleaning-priority" class="form-label">Priority</label>
+                                        <input type="text" class="form-control" id="cleaning-priority">
+                                    </div>
+                                    <div class="d-flex justify-content-end">
+                                        <button id="add-cleaning-state" type="submit" class="btn btn-primary btn-sm ">
                                             <span id="cleaningFormBtnSpinner"
                                                 class="spinner-border spinner-border-sm d-none" role="status"
                                                 aria-hidden="true"></span>
                                             Submit
                                         </button>
                                     </div>
+
                                 </form>
                             </div>
                         </div>
 
 
+
+
                     </div>
                     <div class="tab-pane fade" id="settings" role="tabpanel" aria-labelledby="settings-nav-button">
+                        <form>
+                            <div class="row">
 
+                                <div class="col-md-6">
+                                    <p>Background style for room number:</p>
+                                    <div class="form-check">
+                                        <input class="form-check-input border border-dark" type="radio"
+                                            name="options-base-1" id="transparent" autocomplete="off" checked>
+                                        <label class="form-check-label" for="transparent">None (uses state
+                                            background)</label>
+                                    </div>
+                                    <div class="form-check">
+
+                                        <input class="form-check-input border border-dark" type="radio"
+                                            name="options-base-1" id="whiteRoundedCorners" autocomplete="off">
+                                        <label class="form-check-label" for="whiteRoundedCorners">White background,
+                                            rounded
+                                            corners</label>
+                                    </div>
+                                    <div class="form-check">
+
+                                        <input class="form-check-input border border-dark" type="radio"
+                                            name="options-base-1" id="whiteCircle" autocomplete="off">
+                                        <label class="form-check-label" for="whiteCircle">White background,
+                                            circle</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input border border-dark" type="checkbox" role="switch"
+                                            id="whiteTextOnDarkBackground">
+                                        <label class="form-check-label" for="whiteTextOnDarkBackground">High contrast
+                                            (white text on dark background)
+                                        </label>
+                                    </div>
+                                </div>
+                                <!-- <div class="col-md-6">
+                                    <p>Change Cleaning State with:</p>
+                                    <div class="form-check">
+                                        <input class="form-check-input border border-dark" type="radio"
+                                            name="options-base-2" id="dropdownOption" autocomplete="off">
+                                        <label class="form-check-label" for="dropdownOption">Dropdown</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input border border-dark" type="radio"
+                                            name="options-base-2" id="popupOption" autocomplete="off">
+                                        <label class="form-check-label" for="popupOption">Popup</label>
+                                    </div>
+                                    <div class="form-check">
+
+                                        <input class="form-check-input border border-dark" type="radio"
+                                            name="options-base-2" id="menuOption" autocomplete="off" checked>
+                                        <label class="form-check-label" for="menuOption">Menu</label>
+                                    </div>
+
+                                </div> -->
+                            </div>
+                            <hr>
+                            <div class="row"> <!-- 'g-3' adds spacing between columns (Bootstrap 5) -->
+                                <div class="col-md-6">
+                                    <p>Area to color cleaning state in map view:</p>
+                                    <div class="form-check">
+                                        <input class="form-check-input border border-dark" type="radio"
+                                            name="options-base-3" id="borderOption" autocomplete="off" checked>
+                                        <label class="form-check-label" for="borderOption">Border only</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input border border-dark" type="radio"
+                                            name="options-base-3" id="insideOption" autocomplete="off">
+                                        <label class="form-check-label" for="paddedAreaOption">Area within
+                                            border</label>
+                                    </div>
+                                    <div class="form-check">
+
+                                        <input class="form-check-input border border-dark" type="radio"
+                                            name="options-base-3" id="allAreaOption" autocomplete="off">
+                                        <label class="form-check-label" for="allAreaOption">Entire area </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label" for="borderWidth">Border thickness (px):</label>
+                                        <input type="number" class="form-control w-25" id="borderWidth"
+                                            name="border width (pixels)" value="6" min="1" max="16" step="1" required>
+
+                                    </div>
+
+                                </div>
+                                <hr>
+                            </div>
+                            <div class="row">
+                                <p>Style for Selected items</p>
+                                <div class="col-md-6">
+
+                                    <label for="selectionBorderColor" class="form-label">Border color (map and list
+                                        view)</label>
+                                    <input type="color" id="selectionBorderColor"
+                                        class="form-control form-control-color color-picker">
+
+                                </div>
+                                <div class="col-md-6">
+
+                                    <label for="selectionBackgroundColor" class="form-label">Background color (list view
+                                        only)</label>
+                                    <input type="color" id="selectionBackgroundColor"
+                                        class="form-control form-control-color color-picker">
+
+                                </div>
+                            </div>
+
+                            <!-- <div class="form-check">
+                                <input class="form-check-input border border-dark" type="radio" name="options-base-4"
+                                    id="onepOption" autocomplete="off">
+                                <label class="form-check-label" for="onepOption">0.25rem (4px by default)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input border border-dark" type="radio" name="options-base-4"
+                                    id="twopOption" autocomplete="off" checked>
+                                <label class="form-check-label" for="twopsOption">0.50rem (8px by default)</label>
+                            </div>
+                            <div class="form-check">
+
+                                <input class="form-check-input border border-dark" type="radio" name="options-base-4"
+                                    id="threepOption" autocomplete="off">
+                                <label class="form-check-label" for="3psOption">0.75rem (12px by default)</label>
+                            </div>-->
+                        </form>
                     </div>
                 </div>
             </div>

@@ -11,235 +11,239 @@ const globalPopover = new bootstrap.Popover(document.body, {
 // Add your custom JavaScript logic when clicked
 document.getElementById('states-nav-button').addEventListener('click', async function () {
 
-    const occupancyStates = await fetchOccupancyStates();// Your custom code here (e.g., fetch data, log events)
-    const cleaningStates = await fetchCleaningStates();
+    for (const category of ['occupancy', 'cleaning']) {
 
-    const occupancyTable = document.getElementById('occupancyTable');
-    const occupancyTableBody = occupancyTable.getElementsByTagName("tbody")[0];
-    let tableHtml = '';
-    occupancyStates.forEach(state => {
-    
-        tableHtml += makeOccupancyHtml(state);
-        
-    });
-    occupancyTableBody.innerHTML = tableHtml;
-    document.getElementById("occupancy-table-count").innerText = `Showing ${occupancyStates.length} of ${occupancyStates.length} states`
- 
-    const cleaningTable = document.getElementById('cleaningTable');
-    const cleaningTableBody = cleaningTable.getElementsByTagName("tbody")[0];
+        let states = {};
+        if (category === 'occupancy') {
+            states = await fetchOccupancyStates();
+        } else if (category === 'cleaning') {
+            states = await fetchCleaningStates();
+        }
 
-    tableHtml = '';
-        cleaningStates.forEach(state => {
 
-            tableHtml += makeCleaningHtml(state);
+        const categoryTable = document.getElementById(`${category}-table`);
+        const categoryTableBody = categoryTable.getElementsByTagName("tbody")[0];
+        let tableHtml = '';
+        states.forEach(state => {
+
+            tableHtml += makeCategoryHtml(state, category);
+
         });
-        cleaningTableBody.innerHTML = tableHtml;
-        document.getElementById("cleaning-table-count").innerText = `Showing ${cleaningStates.length} of ${cleaningStates.length} states`
+        categoryTableBody.innerHTML = tableHtml;
+        document.getElementById(`${category}-table-count`).innerText = `Showing ${states.length} of ${states.length} states`
+    }
+
 });
 
+function resetInput(element) {
+    // Runs BEFORE the file dialog opens
+    element.value = null;
+
+}
+
+function handleFileSelect(element, svgPreviewId) {
+
+    //console.log("Handling file selection.");
+    // Runs AFTER the user picks a file
+    const file = element.files[0];
+    if (file && (file.type === 'image/svg+xml' || file.name.endsWith('.svg'))) {
+        const reader = new FileReader();
+
+        reader.onload = function (e) {
+            const svgRawContent = e.target.result;
+
+            const svgRandomizedIds = randomizeSvgIds(svgRawContent);
+            // Option A: Render it directly on your page as an inline SVG
+            const svgPreviewElement = document.getElementById(svgPreviewId);
+            svgPreviewElement.innerHTML = svgRandomizedIds;
+            svgPreviewElement.setAttribute('data-bs-content', file.name);
+
+            // Option B: Log the raw XML code (useful if you are sending the string to a database)
+            // console.log("Raw SVG Code:", svgRawContent);
+        };
+
+        // Read the SVG file as text strings instead of a binary DataURL
+        reader.readAsText(file);
+    } else {
+        alert('Please select a valid SVG file.');
+    }
+}
+
+function clearSvgUploaderAndPreview(element, svgUploaderId, svgPreviewId) {
+
+    document.getElementById(svgUploaderId).value = '';
+    const svgPreviewElement = document.getElementById(svgPreviewId);
+    svgPreviewElement.innerHTML = '';
+    svgPreviewElement.setAttribute('data-bs-content', '');
+    element.classList.add('d-none');
+}
 // Get occupancy states
 
 // see common.js
-// async function fetchOccupancyStates() {
-    
-//     try {
-//         const response = await fetch(`/api/occupancy-states`);
-//         if (!response.ok) {
-//             throw new Error(`HTTP error! Status: ${response.status}`);
-//         }
-//         const occupancyStates = await response.json();
-
-//         return occupancyStates;
-//         } catch (error) {
-//         console.error('Error fetching occupancy states:', error);
-//     }
-// };
-
-function makeOccupancyHtml(state){
-    let borderChecked = "";
-
-    let previewStyle = `background-color:${state.background_color};`;
 
 
-    if (state.border === "true") {
-        borderChecked = "checked";
-        previewStyle += `border: 5px solid ${state.border_color};`;
+function makeCategoryHtml(state, category) {
+
+    let checkedString = "";
+    if ((state.sticky)?.trim().toLowerCase() === "true"){
+        checkedString = "checked";
     }
 
-    let stripesChecked = "";
-
-    if (state.stripes === "true") {
-        stripesChecked = "checked";
-        previewStyle += `
-                background: repeating-linear-gradient(
-                -45deg,
-                ${state.background_color},
-                ${state.background_color} 10px,
-                ${state.stripes_color} 10px,
-                ${state.stripes_color} 20px
-            );`;
+    let svgString = "";
+    if (state.icon_svg!==null){
+        svgString = state.icon_svg;
     }
 
-    let deleteButtonHtml = "";
-    if (state.deletable === "true") {
-        deleteButtonHtml = `<button class="btn my-2 btn-outline-danger btn-sm" onclick="deleteOccupancyState(${state.id})">
-                                <span id="occupancy${state.id}DeleteBtnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
-                                    Delete
-                            </button>`;
-    }
-    let occupancyHtml = `
+
+    let categoryHtml = `
         <tr data-id="${state.id}">
-            <td class ="p-0">
-                <div class="row m-0">
-                    <div class="col border col-lg-3">
-                        state:<span class="text-primary">**&nbsp
-                        </span> 
-                    </div>
-                    <div class="col border">
-                        <span class="editable" data-field="state">${state.state}
-                        </span>
-                    </div>
-                    <div class="w-100"></div>
-                    <div class="col border col-lg-3">
-                        cbr_id:<span class="text-danger">*&nbsp
-                        </span>
-                    </div>
-                    <div class="col border">
-                        <span class="editable" data-field="cbr_id">${state.cbr_id}
-                        </span>
-                    </div>
-                    <div class="w-100"></div>
-                    <div class="col border col-lg-3">
-                        abbreviation:
-                    </div>
-                    <div class="col border">
-                        <span class="editable" data-field="abbreviation">${state.abbreviation}
-                        </span>
-                    </div>
-                    <div class="w-100"></div>
-                    <div class="col border col-lg-3">
-                        priority:
-                    </div>
-                    <div class="col border">
-                        <span class="editable-number" data-field="priority">${state.priority}
-                        </span>
-                    </div>
-                    <div class="w-100"></div>
-                    <div class="col border col-lg-3">
-                        description:
-                    </div>
-                    <div class="col border">
-                        <span class="editable" data-field="description">${state.description}
-                        </span>
-                    </div>
-                    <div class="w-100"></div>
-                    <div class="col border col-lg-3">
-                        background color
-                    </div>
-                    <div class="col border d-table-cell">    
-                        <span class="editable-color" data-field="background_color">${state.background_color}
-                        </span>
-                    </div>
-                    <div class="w-100"></div>
-                    <div class="col border col-lg-3">
-                        <span class="me-2 form-check form-check-inline editable-checkbox" data-field="border">
-                            <input class="form-check-input" type="checkbox" value="" ${borderChecked} disabled>
-                            <label class="form-check-label" >add border</label>
-                        </span>
-                    </div>
-                    <div class="col border d-table-cell">    
-                        <span class="editable-color" data-field="border_color">${state.border_color}
-                        </span>
-                    </div>
-                    <div class="w-100"></div>
-                    <div class="col border col-lg-3">
-                        <span class="me-2 form-check form-check-inline editable-checkbox" data-field="stripes">
-                            <input class="form-check-input" type="checkbox" value="" ${stripesChecked} disabled>
-                            <label class="form-check-label" >add diagonal stripes</label>
-                        </span>
-                    </div>
-                    <div class="col border d-table-cell">    
-                        <span class="editable-color" data-field="stripes_color">${state.stripes_color}
-                        </span>    
-                    
-                    </div>
-                </div>  
+            <td class="ps-2" data-label="Name: ">
+                 <span class="editable" data-field="name">${state.name}
+                </span>
             </td>
-            <td class="text-center">${state.state}
-                <div class="d-flex justify-content-center w-auto">
-                    <div class="border border-dark p-0" style="height: 55px; width: 55px;">
-                        <div class="w-100 h-100" style="${previewStyle}">     
-                        </div>
+            <td data-label="Background Color: ">
+                <div class="d-inline-flex align-items-center gap-2 editable-color">
+                    <div class="position-relative legend-color-box">
+                        <div class="position-absolute top-0 start-0 w-100 h-100 legend-background-box"></div>
+                        <div class="position-absolute top-0 start-0 w-100 h-100" style="background-color: ${state.color}"></div>
+                    </div>
+                    <span>${state.color}</span>
+                </div>
+                <label for="${state.color}-color-picker" class="form-label"></label>
+                <input type="color" id="${state.color}-color-picker" class="form-control form-control-color color-picker d-none " value="${state.color}">
+                
+            </td>
+            <td data-label="Icon: ">
+              
+                <div class="upload-icon-input d-none mb-1">
+                    <label for="#${category}-svg-uploader-${state.id}" class="form-label">Upload svg:</label>
+                    <div class="input-group input-group-sm">
+                        <input class="form-control" type="file" id="${category}-svg-uploader-${state.id}", accept=".svg, image/svg+xml" onclick="resetInput(this)" 
+                            onchange="handleFileSelect(this, '${category}-svg-preview-${state.id}')">
                     </div>
                 </div>
-
-                <button class="btn btn-sm my-2 btn-outline-secondary edit-btn">Edit</button>
-                <button class="btn btn-sm my-2 btn-success save-btn d-none">
-                    <span id="occupancy${state.id}SaveBtnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
-                    Save
-                </button>
-                <button class="btn btn-sm my-2 btn-secondary cancel-btn d-none">Cancel</button>
-                ${deleteButtonHtml}
+                <div class="d-flex">
+                    <span class="editable-icon forty-by-forty-icon-parent" 
+                        tabindex="0" 
+                        role="button" 
+                        class="p-3 border bg-light" 
+                        data-bs-toggle="popover" 
+                        data-bs-placement="top" 
+                        data-bs-trigger="hover focus" 
+                        data-bs-content="${state.icon_filename}"
+                        id="${category}-svg-preview-${state.id}">${svgString}
+                    </span>
+                    <span class="remove-icon-button d-none ms-auto">
+                        <button class="btn btn-outline-danger btn-sm" type="button" id="${category}-svg-clear-btn-${state.id}" 
+                                    onclick="clearSvgUploaderAndPreview(this, '${category}-svg-uploader-${state.id}','${category}-svg-preview-${state.id}')">
+                            Remove
+                        </button>  
+                    </span>
+                </div>  
             </td>
+            <td data-label="Sticky: ">
+                <div class="form-check">
+                    <input class="form-check-input border-dark sticky-check-label" type="checkbox" value="" id="${category}-${state.id}-sticky" disabled ${checkedString}>
+                    <label class="form-check-label" for="${category}-${state.id}-sticky">
+                    </label>
+                </div>
+            </td>
+            
+            <td class="ps-2" data-label="CBR ID:">
+                 <span class="editable" data-field="cbr_id">${state.cbr_id}
+                </span>
+            </td>
+            <td class="ps-2" data-label="Priority:">
+                 <span class="editable" data-field="priority">${state.priority}
+                </span>
+            </td>  
+            <td data-label="" class="text-end text-nowrap pe-2">
+                <button class="btn btn-sm btn-outline-secondary edit-btn">Edit</button>
+                <button class="btn btn-sm btn-success save-btn d-none">
+                    <span id="${category}${state.id}SaveBtnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                        Save
+                </button>
+                <button class="btn btn-sm btn-secondary cancel-btn d-none">Cancel</button>
+                <button class="btn btn-outline-danger btn-sm" onclick="deleteState('${state.id}', '${category}')">
+                    <span id="${category}${state.id}DeleteBtnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                        Delete
+                </button>               
+            </td>  
         </tr>
         `;
-    return occupancyHtml;
+    return categoryHtml;
 }
 
-// Add occupacy state
 
-// Handle form submission
-occupancyForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const cbr_id = document.getElementById('occupancy-cbr-id').value;
-    const state = document.getElementById('occupancy-state').value;
-    const abbreviation = document.getElementById('occupancy-abbreviation').value;
-    const priority = document.getElementById('occupancy-priority').value;
-    const description = document.getElementById('occupancy-description').value;
-    const background_color = document.getElementById('occupancy-background-color').value;
-    const border = String(document.getElementById('occupancy-border').checked);
-    const border_color = document.getElementById('occupancy-border-color').value;
-    const stripes = String(document.getElementById('occupancy-stripes').checked);
-    const stripes_color = document.getElementById('occupancy-stripes-color').value;
-    const deletable = "true";
+for (const category of ['occupancy', 'cleaning']) {
+    // Handle form submission
+    const categoryForm = document.getElementById(`${category}-form`)
 
-    const spinner = document.getElementById(`occupancyFormBtnSpinner`);
+    categoryForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
 
-    try {
-        spinner.classList.remove("d-none");
+        const name = document.getElementById(`${category}-name`).value;
+
+        const color = document.getElementById(`${category}-color`).value;
+
+        const previewSvgElement = document.getElementById(`${category}-svg-preview`);
         
-        const response = await fetch(`/api/occupancy-states`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ cbr_id, state, abbreviation, priority, description, background_color, border, border_color, stripes, stripes_color, deletable })
-        });
+        const icon_svg = previewSvgElement.innerHTML;
 
-        if (response.ok) {
-            occupancyForm.reset();
-            fetchOccupancyStates(); // Refresh list
-            const dataObject = await response.json();
-            const occupancyTable = document.getElementById('occupancyTable');
-            const occupancyTableBody = occupancyTable.getElementsByTagName("tbody")[0];
-            occupancyTableBody.innerHTML += makeOccupancyHtml(dataObject);
+        const icon_filename = previewSvgElement.getAttribute('data-bs-content');
 
-            const formElement = document.getElementById('collapseFormOccupancy');
-            const bsCollapse = bootstrap.Collapse.getOrCreateInstance(formElement);
-            bsCollapse.hide();
-        } else {
-            const errData = await response.json();
-            alert(`Error: ${errData.error}`);
+        const sticky = document.getElementById(`${category}-sticky`).checked;
+
+        const cbr_id = document.getElementById(`${category}-cbr-id`).value;
+
+        const priority = document.getElementById(`${category}-priority`).value;
+
+        const spinner = document.getElementById(`${category}FormBtnSpinner`);
+
+        try {
+            spinner.classList.remove("d-none");
+
+            const response = await fetch(`/api/${category}-states`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, color, icon_filename, icon_svg, cbr_id, priority, sticky })
+
+            });
+
+            if (response.ok) {
+                categoryForm.reset();
+                if (category === 'occupancy') {
+                    states = await fetchOccupancyStates();
+                } else if (category === 'cleaning') {
+                    states = await fetchCleaningStates();
+                } // Refresh list
+                const dataObject = await response.json();
+                const categoryTable = document.getElementById(`${category}-table`);
+                const categoryTableBody = categoryTable.getElementsByTagName("tbody")[0];
+                categoryTableBody.innerHTML += makeCategoryHtml(dataObject, category);
+
+                const formElement = document.getElementById(`collapse-form-${category}`);
+                const bsCollapse = bootstrap.Collapse.getOrCreateInstance(formElement);
+                bsCollapse.hide();
+            } else {
+                const errData = await response.json();
+                alert(`Error: ${errData.error}`);
+            }
+        } catch (error) {
+            console.error('Error adding occupancy state:', error);
+        } finally {
+            spinner.classList.add("d-none");
         }
-    } catch (error) {
-        console.error('Error adding occupancy state:', error);
-    } finally{
-        spinner.classList.add("d-none");
-    }
-});
+    });
+
+}
+
+
 
 // Delete occupancy state
 
-async function deleteOccupancyState(id) {
-    const spinner = document.getElementById(`occupancy${id}DeleteBtnSpinner`);
+async function deleteState(id, category) {
+    const spinner = document.getElementById(`${category}${id}DeleteBtnSpinner`);
 
     const confirmed = await showConfirmModal("Are you sure you want to delete this record?");
 
@@ -249,26 +253,26 @@ async function deleteOccupancyState(id) {
         try {
             spinner.classList.remove("d-none");
 
-            const deleteResponse = await fetch(`/api/occupancy-states/update/${id}`, { method: 'DELETE' });
+            const deleteResponse = await fetch(`/api/${category}-states/update/${id}`, { method: 'DELETE' });
 
             if (!deleteResponse.ok) {
                 throw new Error('Delete failed')
             } else {
-                console.log("Occupancy state deleted.");
+                console.log(`${category} state deleted.`);
                 // fetchOccupancyStates();
                 const data = await deleteResponse.json();
-                const occupancyTable = document.getElementById('occupancyTable');
-                const occupancyTableBody = occupancyTable.getElementsByTagName("tbody")[0];
-                occupancyTable.querySelector(`[data-id="${id}"]`).remove();
-                document.getElementById("upload-table-count").innerText = `Showing ${occupancyTableBody.rows.length} of ${occupancyTableBody.rows.length} occupancy states`
-                
+                const categoryTable = document.getElementById(`${category}-table`);
+                const categoryTableBody = categoryTable.getElementsByTagName("tbody")[0];
+                categoryTable.querySelector(`[data-id="${id}"]`).remove();
+                document.getElementById(`${category}-table-count`).innerText = `Showing ${categoryTableBody.rows.length} of ${categoryTableBody.rows.length} states`;
+
             }
         } catch (error) {
             console.error('Error:', error);
         } finally {
             spinner.classList.add("d-none");
         }
-        
+
     } else {
         // Action to take if user clicked Cancel
         console.log("Action canceled.");
@@ -276,519 +280,193 @@ async function deleteOccupancyState(id) {
 
 };
 
-// Edit occupancy state
+// Edit category state
 
-document.getElementById('occupancyTable').addEventListener('click', function (e) {
-    const target = e.target;
-    const row = target.closest('tr');
-    if (!row) return;
+for (const category of ['occupancy', 'cleaning']) {
 
-    const rowId = row.getAttribute('data-id');
-    const editCells = row.querySelectorAll('.editable');
-    const editColorCells = row.querySelectorAll('.editable-color');
-    const editCheckboxCells = row.querySelectorAll('.editable-checkbox');
-    const editPriority = row.querySelector('.editable-number');
+    document.getElementById(`${category}-table`).addEventListener('click', function (e) {
+        const target = e.target;
+        const row = target.closest('tr');
+        if (!row) return;
 
-    const editBtn = row.querySelector('.edit-btn');
-    const saveBtn = row.querySelector('.save-btn');
-    const cancelBtn = row.querySelector('.cancel-btn');
+        const rowId = row.getAttribute('data-id');
+        const editCells = row.querySelectorAll('.editable');
+        const editColor = row.querySelector('.editable-color');
+        const backgroundColorPicker = row.querySelector('.color-picker');
 
-    // --- 1. CLICK EDIT BUTTON ---
-    if (target.classList.contains('edit-btn')) {
-        editCells.forEach(cell => {
-            // Save original text in a data attribute to support cancellation
-            cell.dataset.originalValue = cell.innerText.trim();
+        const UploadIconInput = row.querySelector('.upload-icon-input');
+        const removeIconButton = row.querySelector('.remove-icon-button');
+        const editIcon = row.querySelector('.editable-icon');
+        const sticky = row.querySelector('.sticky-check-label');
 
-            // Swap plain text out for a Bootstrap form control input
-            const currentText = cell.innerText;
-            cell.innerHTML = `<input type="text" class="form-control form-control-sm" value="${currentText}">`;
-        });
-        editColorCells.forEach(cell => {
-            // Save original text in a data attribute to support cancellation
-            cell.dataset.originalValue = cell.innerText.trim();
+        const editBtn = row.querySelector('.edit-btn');
+        const saveBtn = row.querySelector('.save-btn');
+        const cancelBtn = row.querySelector('.cancel-btn');
 
-            // Swap plain text out for a Bootstrap form control input
-            const currentText = cell.innerText;
-            cell.innerHTML = `<input type="color" class="form-control form-control-color" value="${currentText}">`;
-        });
-        editCheckboxCells.forEach(cell => {
-            // Save original text in a data attribute to support cancellation
-            cell.querySelector('input').disabled = false;
-            cell.dataset.originalValue = cell.checked;
-        });
+        // --- 1. CLICK EDIT BUTTON ---
+        if (target.classList.contains('edit-btn')) {
+            editCells.forEach(cell => {
+                // Save original text in a data attribute to support cancellation
+                cell.dataset.originalValue = cell.innerText.trim();
 
-        editPriority.dataset.originalValue = editPriority.innerText.trim();
-        // Swap plain text out for a Bootstrap form control input
-        const currentText = editPriority.innerText;
-        editPriority.innerHTML = `<input type="number" min="1" max="10" class="form-control form-control-sm" value="${currentText}">`;
-      
-
-        // Toggle UI visibility using Bootstrap utility classes
-        editBtn.classList.add('d-none');
-        saveBtn.classList.remove('d-none');
-        cancelBtn.classList.remove('d-none');
-    }
-
-    // --- 3. CLICK SAVE BUTTON (FETCH API) ---
-    if (target.classList.contains('save-btn')) {
-        const spinner = document.getElementById(`occupancy${rowId}SaveBtnSpinner`);
-
-        //const updatedData = { id: rowId };
-        const updatedData = {};
-        // Collect newly updated values from inputs
-        editCells.forEach(cell => {
-            const input = cell.querySelector('input');
-            const fieldName = cell.getAttribute('data-field');
-            updatedData[fieldName] = input.value.trim();
-        });
-        editColorCells.forEach(cell => {
-            const input = cell.querySelector('input');
-            const fieldName = cell.getAttribute('data-field');
-            updatedData[fieldName] = input.value.trim();
-        });
-        editCheckboxCells.forEach(cell => {
-            const input = cell.querySelector('input').checked;
-            const fieldName = cell.getAttribute('data-field');
-            updatedData[fieldName] = input.toString();
-        });
-       const input = editPriority.querySelector('input');
-        const fieldName = editPriority.getAttribute('data-field');
-        updatedData[fieldName] = input.valueAsNumber;
-        
-
-        //     updatedData[editBorderCell.getAttribute('data-field')] = editBorderCell.querySelector('input').checked;
-        //     updatedData[editStripesCell.getAttribute('data-field')] = editStripesCell.querySelector('input').checked;
-        //    // Disable Save button during API interaction to prevent double submissions
-        saveBtn.disabled = true;
-        //saveBtn.innerText = "Saving...";
-        spinner.classList.remove("d-none");
-
-
-        // Send payload via JSON to backend API using native JavaScript fetch
-        fetch(`/api/occupancy-states/update/${rowId}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(updatedData)
-        })
-            .then(response => {
-                if (!response.ok) throw new Error('Network update failed');
-                return response.json();
-            })
-            .then(data => {
-                // Update UI cell layout with the raw verified values
-                //fetchOccupancyStates();
-                // Toggle back button display state
-
-                row.innerHTML = makeOccupancyHtml(data);   
-                editBtn.classList.remove('d-none');
-                saveBtn.classList.add('d-none');
-                cancelBtn.classList.add('d-none');
-            })
-            .catch(error => {
-                alert('Failed to save data. Please check your connection.');
-                console.error('Fetch Error:', error);
-            })
-            .finally(() => {
-                // Reset save button layout properties
-                saveBtn.disabled = false;
-                //saveBtn.innerText = "Save";
-                 spinner.classList.add("d-none");
+                // Swap plain text out for a Bootstrap form control input
+                const currentText = cell.innerText;
+                cell.innerHTML = `<input type="text" class="form-control form-control-sm" value="${currentText}">`;
 
             });
-        
-    }
-    // --- 2. CLICK CANCEL BUTTON ---
-    if (target.classList.contains('cancel-btn')) {
-        editCells.forEach(cell => {
-            // Revert back to original saved text value
-            cell.innerText = cell.dataset.originalValue;
-        });
-        editColorCells.forEach(cell => {
-            // Revert back to original saved text value
-            cell.innerText = cell.dataset.originalValue;
-        });
-        editCheckboxCells.forEach(cell => {
-            // Revert back to original saved text value
-            cell.querySelector('input').checked = cell.dataset.originalValue;
-            cell.querySelector('input').disabled = true;
-        });
 
-        editPriority.innerText = editPriority.dataset.originalValue;
+            editColor.dataset.originalValue = editColor.innerText.trim();
 
-        // Reset visible action buttons
-        editBtn.classList.remove('d-none');
-        saveBtn.classList.add('d-none');
-        cancelBtn.classList.add('d-none');
-    }
-});
-
-// Get cleaning states
-
-// see common.js
-// async function fetchCleaningStates() {
-    
-//     try {
-//         const response = await fetch(`/api/cleaning-states`);
-//         if (!response.ok) {
-//             throw new Error(`HTTP error! Status: ${response.status}`);
-//         }
-//         const cleaningStates = await response.json();
-
-//         return cleaningStates;
-
-//         } catch (error) {
-//         console.error('Error fetching cleaning states:', error);
-//     }
-// };
-
-function makeCleaningHtml(state){
-    let borderChecked = "";
-
-        let previewStyle = `background-color:${state.background_color};`;
+            editColor.classList.add('d-none');
+            backgroundColorPicker.classList.remove('d-none');
 
 
-        if (state.border === "true") {
-            borderChecked = "checked";
-            previewStyle += `border: 5px solid ${state.border_color};`;
+            UploadIconInput.classList.remove('d-none');
+            removeIconButton.classList.remove('d-none');
+
+            editIcon.dataset.originalValue = editIcon.innerHTML;
+
+            sticky.disabled = false;
+
+            sticky.dataset.originalValue = sticky.checked;  
+
+            // editPriority.dataset.originalValue = editPriority.innerText.trim();
+            // // Swap plain text out for a Bootstrap form control input
+            // const currentText = editPriority.innerText;
+            // editPriority.innerHTML = `<input type="number" min="1" max="10" class="form-control form-control-sm" value="${currentText}">`;
+
+
+            // Toggle UI visibility using Bootstrap utility classes
+            editBtn.classList.add('d-none');
+            saveBtn.classList.remove('d-none');
+            cancelBtn.classList.remove('d-none');
         }
 
-        let stripesChecked = "";
+        // --- 3. CLICK SAVE BUTTON (FETCH API) ---
+        if (target.classList.contains('save-btn')) {
+            const spinner = document.getElementById(`${category}${rowId}SaveBtnSpinner`);
 
-        if (state.stripes === "true") {
-            stripesChecked = "checked";
-            previewStyle += `
-                    background: repeating-linear-gradient(
-                    45deg,
-                    ${state.background_color},
-                    ${state.background_color} 10px,
-                    ${state.stripes_color} 10px,
-                    ${state.stripes_color} 20px
-                );`;
-        }
+            //const updatedData = { id: rowId };
+            const updatedData = {};
+            // Collect newly updated values from inputs
+            editCells.forEach(cell => {
+                const input = cell.querySelector('input');
+                const fieldName = cell.getAttribute('data-field');
+                updatedData[fieldName] = input.value.trim();
+            });
 
-        let cleaningHtml = `
-            <tr data-id="${state.id}">
-                <td class ="p-0">
-                    <div class="row m-0">
-                        <div class="col border col-lg-3">
-                            state:<span class="text-primary">**&nbsp
-                            </span> 
-                        </div>
-                        <div class="col border">
-                            <span class="editable" data-field="state">${state.state}
-                            </span>
-                        </div>
-                        <div class="w-100"></div>
-                        <div class="col border col-lg-3">
-                            abbreviation:
-                        </div>
-                        <div class="col border">
-                            <span class="editable" data-field="abbreviation">${state.abbreviation}
-                            </span>
-                        </div>
-                        <div class="w-100"></div>   
-                        <div class="col border col-lg-3">
-                            priority:
-                        </div>
-                        <div class="col border">
-                            <span class="editable-number" data-field="priority">${state.priority}
-                            </span>
-                        </div>
-                        <div class="w-100"></div>
-                        <div class="col border col-lg-3">
-                            description:
-                        </div>
-                        <div class="col border">
-                            <span class="editable" data-field="description">${state.description}
-                            </span>
-                        </div>
-                        <div class="w-100"></div>
-                        <div class="col border col-lg-3">
-                            background color
-                        </div>
-                        <div class="col border d-table-cell">    
-                            <span class="editable-color" data-field="background_color">${state.background_color}
-                            </span>
-                        </div>
-                        <div class="w-100"></div>
-                        <div class="col border col-lg-3">
-                            <span class="me-2 form-check form-check-inline editable-checkbox" data-field="border">
-                                <input class="form-check-input" type="checkbox" value="" ${borderChecked} disabled>
-                                <label class="form-check-label" >add border</label>
-                            </span>
-                        </div>
-                        <div class="col border d-table-cell">    
-                            <span class="editable-color" data-field="border_color">${state.border_color}
-                            </span>
-                        </div>
-                        <div class="w-100"></div>
-                        <div class="col border col-lg-3">
-                            <span class="me-2 form-check form-check-inline editable-checkbox" data-field="stripes">
-                                <input class="form-check-input" type="checkbox" value="" ${stripesChecked} disabled>
-                                <label class="form-check-label" >add diagonal stripes</label>
-                            </span>
-                        </div>
-                        <div class="col border d-table-cell">    
-                            <span class="editable-color" data-field="stripes_color">${state.stripes_color}
-                            </span>    
-                        
-                        </div>
-                    </div>  
-                </td>
-                <td class="text-center">${state.state}
-                    <div class="d-flex justify-content-center w-auto">
-                    <div class="border border-dark p-2" style="height: 55px; width: 55px;">
-                        <div class="w-100 h-100" style="${previewStyle}">     
-                        </div>
-                    </div>
-                </div>
-                    <button class="btn btn-sm my-2 btn-outline-secondary edit-btn">Edit</button>
-                    <button class="btn btn-sm my-2 btn-success save-btn d-none">Save
-                        <span id="cleaning${state.id}SaveBtnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+            updatedData['color'] = backgroundColorPicker.value.trim();
 
-                    </button>
-                    <button class="btn btn-sm my-2 btn-secondary cancel-btn d-none">Cancel</button>
-                    <button class="btn my-2 btn-outline-danger btn-sm" onclick="deleteCleaningState(${state.id})">
-                        <span id="cleaning${state.id}DeleteBtnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
-                        Delete
-                    </button>
-                </td>
-            </tr>
-            `;
-    return cleaningHtml;
-}
-// Add cleaning state
+            updatedData['icon_filename'] = editIcon.getAttribute('data-bs-content');
 
-// Handle form submission
-cleaningForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
+            updatedData['icon_svg'] = editIcon.innerHTML;
 
-    const state = document.getElementById('cleaning-state').value;
-    const abbreviation = document.getElementById('cleaning-abbreviation').value;
-    const priority = document.getElementById('cleaning-priority').value;
-    const description = document.getElementById('cleaning-description').value;
-    const background_color = document.getElementById('cleaning-background-color').value;
-    const border = String(document.getElementById('cleaning-border').checked);
-    const border_color = document.getElementById('cleaning-border-color').value;
-    const stripes = String(document.getElementById('cleaning-stripes').checked);
-    const stripes_color = document.getElementById('cleaning-stripes-color').value;
+            updatedData['sticky'] = String(sticky.checked);
 
-    const spinner = document.getElementById(`cleaningFormBtnSpinner`);
+          
 
-    try {
-        spinner.classList.remove("d-none");
 
-        const response = await fetch(`/api/cleaning-states`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({state, abbreviation, priority, description, background_color, border, border_color, stripes, stripes_color})
-        });
-
-        if (response.ok) {
-            cleaningForm.reset();
-            //fetchCleaningStates(); // Refresh list
-            const dataObject = await response.json();
-            const cleaningTable = document.getElementById('cleaningTable');
-            const cleaningTableBody = cleaningTable.getElementsByTagName("tbody")[0];
-            cleaningTableBody.innerHTML += makeCleaningHtml(dataObject);
-
-            const formElement = document.getElementById('collapseFormCleaning');
-            const bsCollapse = bootstrap.Collapse.getOrCreateInstance(formElement);
-            bsCollapse.hide();
-        } else {
-            const errData = await response.json();
-            alert(`Error: ${errData.error}`);
-        }
-    } catch (error) {
-        console.error('Error adding cleaning state:', error);
-    } finally {
-        spinner.classList.add("d-none");
-    }
-});
-
-// Delete cleaning state
-
-async function deleteCleaningState(id) {
-    const spinner = document.getElementById(`cleaning${id}DeleteBtnSpinner`);
-
-    const confirmed = await showConfirmModal("Are you sure you want to delete this record?");
-
-    //if (confirm("Are you sure you want to delete this occupancy state?")) {
-    if (confirmed) {
-        // Action to take if user clicked OK
-        try {
+            saveBtn.disabled = true;
+            //saveBtn.innerText = "Saving...";
             spinner.classList.remove("d-none");
 
-            const deleteResponse = await fetch(`/api/cleaning-states/update/${id}`, { method: 'DELETE' });
 
-            if (!deleteResponse.ok) {
-                throw new Error('Delete failed')
-            } else {
-                console.log("Cleaning state deleted.");
-                //fetchCleaningStates();
-                const data = await deleteResponse.json();
-                const cleaningTable = document.getElementById('cleaningTable');
-                const cleaningTableBody = cleaningTable.getElementsByTagName("tbody")[0];
-                cleaningTable.querySelector(`[data-id="${id}"]`).remove();
-                document.getElementById("upload-table-count").innerText = `Showing ${cleaningTableBody.rows.length} of ${cleaningTableBody.rows.length} cleaning states`
-                
+            // Send payload via JSON to backend API using native JavaScript fetch
+            fetch(`/api/${category}-states/update/${rowId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(updatedData)
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error('Network update failed');
+                    return response.json();
+                })
+                .then(data => {
+                    // Update UI cell layout with the raw verified values
+                    //fetchOccupancyStates();
+                    // Toggle back button display state
 
-            }
-           
-        } catch (error) {
-            console.error('Error:', error);
-        } finally {
-            spinner.classList.add("d-none");
+                    row.innerHTML = makeCategoryHtml(data, category);
+                    editBtn.classList.remove('d-none');
+                    saveBtn.classList.add('d-none');
+                    cancelBtn.classList.add('d-none');
+                })
+                .catch(error => {
+                    alert('Failed to save data. Please check your connection.');
+                    console.error('Fetch Error:', error);
+                })
+                .finally(() => {
+                    // Reset save button layout properties
+                    saveBtn.disabled = false;
+                    //saveBtn.innerText = "Save";
+                    spinner.classList.add("d-none");
+
+                });
+
         }
-    } else {
-        // Action to take if user clicked Cancel
-        console.log("Action canceled.");
-    }
-};
-
-// Edit cleaning state
-
-document.getElementById('cleaningTable').addEventListener('click', function (e) {
-    const target = e.target;
-    const row = target.closest('tr');
-    if (!row) return;
-
-    const rowId = row.getAttribute('data-id');
-    const editCells = row.querySelectorAll('.editable');
-    const editColorCells = row.querySelectorAll('.editable-color');
-    const editCheckboxCells = row.querySelectorAll('.editable-checkbox');
-    const editPriority = row.querySelector('.editable-number');
-
-    const editBtn = row.querySelector('.edit-btn');
-    const saveBtn = row.querySelector('.save-btn');
-    const cancelBtn = row.querySelector('.cancel-btn');
-
-    // --- 1. CLICK EDIT BUTTON ---
-    if (target.classList.contains('edit-btn')) {
-        editCells.forEach(cell => {
-            // Save original text in a data attribute to support cancellation
-            cell.dataset.originalValue = cell.innerText.trim();
-
-            // Swap plain text out for a Bootstrap form control input
-            const currentText = cell.innerText;
-            cell.innerHTML = `<input type="text" class="form-control form-control-sm" value="${currentText}">`;
-        });
-        editColorCells.forEach(cell => {
-            // Save original text in a data attribute to support cancellation
-            cell.dataset.originalValue = cell.innerText.trim();
-
-            // Swap plain text out for a Bootstrap form control input
-            const currentText = cell.innerText;
-            cell.innerHTML = `<input type="color" class="form-control form-control-color" value="${currentText}">`;
-        });
-        editCheckboxCells.forEach(cell => {
-            // Save original text in a data attribute to support cancellation
-            cell.querySelector('input').disabled = false;
-            cell.dataset.originalValue = cell.checked;  
-        });
-        editPriority.dataset.originalValue = editPriority.innerText.trim();
-        // Swap plain text out for a Bootstrap form control input
-        const currentText = editPriority.innerText;
-        editPriority.innerHTML = `<input type="number" min="1" max="10" class="form-control form-control-sm" value="${currentText}">`;
-      
-
-        // Toggle UI visibility using Bootstrap utility classes
-        editBtn.classList.add('d-none');
-        saveBtn.classList.remove('d-none');
-        cancelBtn.classList.remove('d-none');
-    }
-
-    // --- 3. CLICK SAVE BUTTON (FETCH API) ---
-    if (target.classList.contains('save-btn')) {
-
-        const spinner = document.getElementById(`cleaning${rowId}SaveBtnSpinner`);
-
-        //const updatedData = { id: rowId };
-        const updatedData = {};
-        // Collect newly updated values from inputs
-        editCells.forEach(cell => {
-            const input = cell.querySelector('input');
-            const fieldName = cell.getAttribute('data-field');
-            updatedData[fieldName] = input.value.trim();
-        });
-        editColorCells.forEach(cell => {
-            const input = cell.querySelector('input');
-            const fieldName = cell.getAttribute('data-field');
-            updatedData[fieldName] = input.value.trim();
-        });
-        editCheckboxCells.forEach(cell => {
-            const input = cell.querySelector('input').checked;
-            const fieldName = cell.getAttribute('data-field');
-            updatedData[fieldName] = input.toString();;
-        });
-
-        const input = editPriority.querySelector('input');
-        const fieldName = editPriority.getAttribute('data-field');
-        updatedData[fieldName] = input.valueAsNumber;
-
-        //     updatedData[editBorderCell.getAttribute('data-field')] = editBorderCell.querySelector('input').checked;
-        //     updatedData[editStripesCell.getAttribute('data-field')] = editStripesCell.querySelector('input').checked;
-        //    // Disable Save button during API interaction to prevent double submissions
-        
-        
-        saveBtn.disabled = true;
-        //saveBtn.innerText = "Saving...";
-         spinner.classList.remove("d-none");
-
-        // Send payload via JSON to backend API using native JavaScript fetch
-        fetch(`/api/cleaning-states/update/${rowId}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(updatedData)
-        })
-            .then(response => {
-                if (!response.ok) throw new Error('Network update failed');
-                return response.json();
-            })
-            .then(data => {
-                // Update UI cell layout with the raw verified values
-                row.innerHTML = makeCleaningHtml(data);   
-                // Toggle back button display state
-                editBtn.classList.remove('d-none');
-                saveBtn.classList.add('d-none');
-                cancelBtn.classList.add('d-none');
-            })
-            .catch(error => {
-                alert('Failed to save data. Please check your connection.');
-                console.error('Fetch Error:', error);
-            })
-            .finally(() => {
-                // Reset save button layout properties
-                saveBtn.disabled = false;
-                //saveBtn.innerText = "Save";
-                 spinner.classList.add("d-none");
+        // --- 2. CLICK CANCEL BUTTON ---
+        if (target.classList.contains('cancel-btn')) {
+            editCells.forEach(cell => {
+                // Revert back to original saved text value
+                cell.innerText = cell.dataset.originalValue;
             });
-    }
-    // --- 2. CLICK CANCEL BUTTON ---
-    if (target.classList.contains('cancel-btn')) {
-        editCells.forEach(cell => {
-            // Revert back to original saved text value
-            cell.innerText = cell.dataset.originalValue;
-        });
-        editColorCells.forEach(cell => {
-            // Revert back to original saved text value
-            cell.innerText = cell.dataset.originalValue;
-        });
-        editCheckboxCells.forEach(cell => {
-            // Revert back to original saved text value
-            cell.querySelector('input').checked = cell.dataset.originalValue;
-            cell.querySelector('input').disabled = true;
-        });
+            editColor.querySelector('div').style.backgroundColor = editColor.dataset.originalValue;
+            editColor.querySelector('span').innerText = editColor.dataset.originalValue;
 
-        editPriority.innerText = editPriority.dataset.originalValue;
 
-        // Reset visible action buttons
-        editBtn.classList.remove('d-none');
-        saveBtn.classList.add('d-none');
-        cancelBtn.classList.add('d-none');
-    }
-});
+            editColor.classList.remove('d-none');
+            backgroundColorPicker.classList.add('d-none');
+
+            editIcon.innerHTML = editIcon.dataset.originalValue;
+
+            UploadIconInput.classList.add('d-none');
+            removeIconButton.classList.add('d-none');
+
+            if ((sticky.dataset.originalValue)?.trim().toLowerCase() === "true"){
+                sticky.checked = true;
+            } else {
+                sticky.checked = false;
+            }
+
+            sticky.disabled = true;
+
+            // Reset visible action buttons
+            editBtn.classList.remove('d-none');
+            saveBtn.classList.add('d-none');
+            cancelBtn.classList.add('d-none');
+        }
+    });
+}
+
+
+function randomizeSvgIds(svgString) {
+    const uid = Math.random().toString(36).substring(2, 9);
+    const idMap = new Map();
+
+    // 1. Find and replace all id="..." definitions
+    let updatedSvg = svgString.replace(/\bid=(["'])([^"']+)\1/g, (match, quote, id) => {
+        const newId = `${id}-${uid}`;
+        idMap.set(id, newId);
+        return `id=${quote}${newId}${quote}`;
+    });
+
+    // 2. Replace all references to those IDs
+    idMap.forEach((newId, oldId) => {
+        const escapedId = oldId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+        // Replace url(#id) in attributes or inline <style> blocks
+        const urlRegex = new RegExp(`url\\(\\s*(["']?)#${escapedId}\\1\\s*\\)`, 'g');
+        updatedSvg = updatedSvg.replace(urlRegex, `url(#${newId})`);
+
+        // Replace href="#id", xlink:href="#id", and aria-labelledby / aria-describedby
+        const attrRegex = new RegExp(`\\b(href|xlink:href|aria-labelledby|aria-describedby)=(["'])#?${escapedId}\\2`, 'g');
+        updatedSvg = updatedSvg.replace(attrRegex, (match, attr, quote) => {
+            const prefix = attr.includes('href') ? '#' : '';
+            return `${attr}=${quote}${prefix}${newId}${quote}`;
+        });
+    });
+
+    return updatedSvg;
+}

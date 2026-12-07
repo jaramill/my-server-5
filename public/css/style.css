@@ -1,6 +1,56 @@
+:root {
+  --body-bg-color: #eee;
+  --number-bg-radius: 0px;
+  --number-bg-color: transparent;
+  --number-text-color: black;
+  --border-color-custom-button: #FD7E14;
+  --background-color-custom-button: #E8EEF5;
+}
+body {
+  /* Adjust this value based on your actual navbar height */
+  background-color: var(--body-bg-color);
+  padding-bottom: 70px;
+}
+
+.top-nav-and-button-menu{
+  /* Adjust this value based on your actual navbar height */
+  background-color: var(--body-bg-color);
+}
+
+
+.fixed-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.room-number-map-mode {
+  font-size: 1.25rem;
+  width: 32px;
+  height: 32px;
+  color: var(--number-text-color);
+  background-color: var(--number-bg-color);
+  border-radius: var(--number-bg-radius);
+}
+
+.twenty-four-by-twenty-four {
+  width: 24px;
+  height: 24px;
+}
+
+.page-wrapper {
+  max-width: 1250px;
+  /* Limits the layout width */
+  margin-right: auto;
+  /* Centers the container */
+  margin-left: auto;
+  /* Centers the container */
+  width: 100%;
+  /* Ensures responsiveness on smaller screens */
+}
+
 /* Container wrapper to constrain height and allow scrolling */
 .table-freeze-container {
-  max-height: 700px; /* Adjust based on your layout needs */
+  max-height: 700px;
+  /* Adjust based on your layout needs */
   overflow: auto;
 }
 
@@ -8,21 +58,26 @@
 .table-freeze-container thead th {
   position: sticky;
   top: 0;
-  background-color: #fff; /* Required: prevents data transparency behind it */
-  z-index: 2; /* Keeps the header row on top of the scrolling body cells */
+  background-color: #fff;
+  /* Required: prevents data transparency behind it */
+  z-index: 2;
+  /* Keeps the header row on top of the scrolling body cells */
 }
 
 /* 2. Freeze the first column */
 .table-freeze-container .freeze-col {
   position: sticky;
   left: 0;
-  background-color: #fff; /* Required: prevents data transparency behind it */
-  z-index: 1; /* Low layer priority so header overlays it when scrolling down */
+  background-color: #fff;
+  /* Required: prevents data transparency behind it */
+  z-index: 1;
+  /* Low layer priority so header overlays it when scrolling down */
 }
 
 /* 3. Freeze the top-left intersecting corner cell */
 .table-freeze-container thead th.freeze-row-th {
-  z-index: 3; /* Highest priority: must overlay both frozen row and frozen column */
+  z-index: 3;
+  /* Highest priority: must overlay both frozen row and frozen column */
 }
 
 
@@ -35,7 +90,7 @@
 
 /* When the content is expanded (visible), show the minus sign */
 .btn:not(.collapsed) .toggle-icon::before {
-  content: "\25BE"; /* Using a proper minus sign character */
+  content: "\25BE";
   margin-left: 5px;
 }
 
@@ -48,23 +103,228 @@
 .fade-item.fading {
   opacity: 0;
 }
-/* Remove the dropdown arrow for all toggle buttons */
-.dropdown-toggle::after {
-    content: none !important; /* OR display: none !important; */
-}
-  
 
-.btn-outline-success {
-  --bs-btn-color: #000000 !important;              /* Initial text and border color */
-  --bs-btn-border-color: #00000000 !important; 
-  
-  --bs-btn-hover-color: #000000 !important;            /* Text color on hover */
-  --bs-btn-hover-bg: #00000000 !important;            /* Background color on hover */
-  --bs-btn-hover-border-color: #00000000 !important;  /* Border color on hover */
-  
-  --bs-btn-active-color: #000000 !important;           /* Active/Clicked text color */
-  --bs-btn-active-bg: #00000000 !important;           /* Active/Clicked background */
-  --bs-btn-active-border-color: #ff0000 !important; /* Active/Clicked border */
-  
-  --bs-btn-focus-shadow-rgb: 255, 0, 0 !important;/* RGB focus ring shadow color */
+/* Remove the dropdown arrow for all toggle buttons */
+/* .dropdown-toggle::after {
+    content: none !important;
+} */
+
+
+button.selectable-item {
+
+  border-width: 3px;
+  border-color: transparent;
 }
+
+button.selectable-item:focus {
+  /* Prevents text highlighting while holding Cmd/Ctrl */
+
+  border: 1px solid var(--border-color-custom-button);
+}
+
+button.selectable-item:hover {
+  /* Prevents text highlighting while holding Cmd/Ctrl */
+
+  border: 1px solid var(--border-color-custom-button);
+}
+
+button.selectable-item.active, 
+button.selectable-item.active:hover {
+  border: 3px solid var(--border-color-custom-button);
+}
+
+
+tr.selectable-row.active {  
+  outline: 2px solid var(--border-color-custom-button);
+  outline-offset: -2px;
+
+}
+
+/* Optional: Highlight the whole row when tabbed to via keyboard */
+#list-view-table>tbody>tr.active>td {
+  background: var(--background-color-custom-button);
+}
+
+.custom-menu-btn:hover {
+  background-color: #dcdcdc;
+}
+
+.legend-background-box {
+  background-image: repeating-conic-gradient(#e0e0e0 0% 25%, #ffffff 0% 50%);
+  background-size: 8px 8px;
+  /* Controls the size of a 2x2 grid of squares */
+}
+
+.legend-color-box {
+  width: 1.5rem;
+  height: 1.5rem
+}
+
+
+.custom-row {
+  height: 56px;
+  margin-left: 6px !important;
+}
+
+.cell-border-margin {
+  border: 1px solid;
+  margin-top: -1px !important;
+  margin-left: -1px !important;
+}
+
+.cell-no-border-margin {
+  margin-top: -1px;
+  margin-left: -1px;
+}
+
+/* Make the default unchecked border darker */
+
+/* Base table styles */
+.table-stacked {
+  width: 100%;
+
+}
+
+.table-stacked thead {
+  background-color: #2c3e50;
+  color: #ffffff;
+}
+
+/* Visually hide thead on mobile, but keep for screen readers */
+@media screen and (max-width: 768px) {
+  .table-stacked thead {
+    border: none;
+    clip: rect(0 0 0 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+  }
+}
+
+
+
+/* START: Responsive stacking styles */
+@media screen and (max-width: 768px) {
+
+  .table-stacked,
+  .table-stacked tbody,
+  .table-stacked tr,
+  .table-stacked td {
+    display: block;
+  }
+
+
+  /* This is where the magic happens */
+  .table-stacked td::before {
+    /* Use the content from the data-label attribute */
+    content: attr(data-label);
+  }
+}
+
+/* END: Responsive stacking styles */
+
+.forty-by-forty-icon-parent>svg {
+  width: 40px;
+  height: 40px;
+}
+
+.thirty-two-by-thirty-two{
+  width: 32px;
+  height: 32px;
+}
+
+
+
+.twenty-by-twenty-icon {
+  margin-right: 4px;
+  width: 20px;
+  height: 20px;
+}
+
+.custom-badge {
+  display: inline-flex;
+  padding: 0.35em 0.65em;
+  font-size: 0.75em;
+  font-weight: 700;
+  /* line-height: 1; */
+  text-align: center;
+  /* white-space: nowrap; */
+  vertical-align: baseline;
+  border-radius: 0.375rem;
+}
+
+.one-thou-px-wrapper {
+  max-width: 1000px;
+  /* Limits the layout width */
+  margin-right: auto;
+  /* Centers the container */
+  margin-left: auto;
+  /* Centers the container */
+  width: 100%;
+  /* Ensures responsiveness on smaller screens */
+}
+
+.date-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: sans-serif;
+}
+
+.dropdown-btn-icon {
+  height: 1rem;
+  width: 1rem;
+  font-size: 1.2rem;
+  padding: 4px;
+}
+
+#calendar-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.2rem;
+  padding: 4px;
+}
+
+#hidden-date {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+.btn svg {
+  width: 1rem;
+  height: 1rem;
+  vertical-align: -0.125em;
+  /* Keeps the icon aligned with text */
+}
+
+.btn img {
+  width: 1rem;
+  height: 1rem;
+  vertical-align: -0.125em;
+  /* Keeps the icon aligned with text */
+}
+
+th button {
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+th[aria-sort="ascending"] button::after {
+  content: " ▲";
+}
+
+th[aria-sort="descending"] button::after {
+  content: " ▼";
+}
+
