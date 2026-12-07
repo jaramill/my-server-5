@@ -224,8 +224,8 @@ function renderRoomsMapMode() {
 
         if (cell == "HK") {
             cellHtml = `
-                        <div class="col cell-border-margin" >
-                        
+                        <div class="col cell-border-margin d-flex justify-content-center align-items-center">
+                            <span id="map-view-spinner" class="spinner-border spinner-border-sm text-primary d-none" role="status" aria-hidden="true"></span>
                         </div>
                         `;
         } else if (cell !== "-") {
