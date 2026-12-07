@@ -364,7 +364,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
     }
-    await renderRooms();
+    renderRooms();
 
     const button = document.getElementById("myButton");
 
