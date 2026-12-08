@@ -1,34 +1,12 @@
 // Fetch and display uploads
 
-window.MyApp = {
-
-    occupancyStateByCbrId: {},
-
-    users: {},
-    loggedUserInitials: null,
-    loggedUserAvatarColor: null,
-
-};
 
 
 // 1. Runs as soon as the HTML is ready (Recommended for most tasks)
 document.addEventListener("DOMContentLoaded", async () => {
     //console.log("DOM fully parsed and ready!");
     makeUploadsTable();
-    const occupancyStates = await fetchOccupancyStates();
-
-    occupancyStates.forEach(state => {
-
-        MyApp.occupancyStateByCbrId[state.cbr_id] = state.name;
-
-    });
-
-
-    MyApp.users = await fetchUsers();
-
-    document.getElementById('login-dropdown').innerHTML = createLoginDropdownHtml();
-
-    updateLoggedUser();
+   
 
 });
 

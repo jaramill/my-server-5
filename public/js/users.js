@@ -5,13 +5,13 @@
 // Add your custom JavaScript logic when clicked
 document.getElementById('users-nav-button').addEventListener('click', async function () {
 
-    const users = await fetchUsers();// Your custom code here (e.g., fetch data, log events)
+    //const users = await fetchUsers();// Your custom code here (e.g., fetch data, log events)
 
     const userTable = document.getElementById('user-table');
     const userTableBody = userTable.getElementsByTagName("tbody")[0];
     
     let tableHTML = '';
-    users.forEach(user => {
+    MyApp.users.forEach(user => {
         tableHTML += makeUserHtml(user);
     });
     userTableBody.innerHTML = tableHTML;

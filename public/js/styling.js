@@ -1,4 +1,4 @@
-async function buildStyles() {
+function buildStyles() {
 
     if (MyApp.selectionBorderColor) {
         document.documentElement.style.setProperty('--border-color-custom-button', MyApp.selectionBorderColor);
@@ -6,7 +6,6 @@ async function buildStyles() {
     if (MyApp.selectionBackgroundColor) {
         document.documentElement.style.setProperty('--background-color-custom-button', MyApp.selectionBackgroundColor);
     }
-
 
     if (MyApp.roomNumberBackgroundOption === "whiteCircle") {
         document.documentElement.style.setProperty('--number-bg-color', 'white');
@@ -22,14 +21,12 @@ async function buildStyles() {
         document.documentElement.style.setProperty('--number-text-color', 'black');
         document.documentElement.style.setProperty('--number-bg-radius', '4px');
     }
-    MyApp.occupancyStates = await fetchOccupancyStates();
+    
 
     MyApp.occupancyStates.forEach(state => {
 
         MyApp.occupancyPriorityByName[`${state.name}`] = state.priority;
     })
-
-    MyApp.cleaningStates = await fetchCleaningStates();
 
 
     MyApp.specificSheet = document.getElementById("theme-styles").sheet;
@@ -122,7 +119,7 @@ async function buildStyles() {
 
     });
 
-    document.getElementById('occupancy-dropdown').innerHTML = occupancyDropdownHtml;
+    MyApp.occupancyDropdownHtml = occupancyDropdownHtml;
 
 
     let cleaningForLegend = "";
@@ -250,9 +247,12 @@ async function buildStyles() {
             
             <button class="dropdown-item" type="button" onclick="changeState('cleaning')">None / Remove state</button>
         `;
-    document.getElementById('cleaning-dropdown').innerHTML = cleaningDropdownHtml;
+    MyApp.cleaningDropdownHtml = cleaningDropdownHtml;
 
-    let usersDropdownHtml = "";
+    let assignUserDropdownHtml = "";
+
+    let loggedUserDropdownHtml = "";
+
     MyApp.users.forEach((user) => {
         const userInitialsDash = user.initials.replace(/\s+/g, "-");
         let cssRule = `
@@ -264,7 +264,7 @@ async function buildStyles() {
                 `;
         MyApp.specificSheet.insertRule(cssRule, MyApp.specificSheet.cssRules.length);
 
-        usersDropdownHtml += `
+        assignUserDropdownHtml += `
                 
             <div class="dropdown-item d-inline-flex align-items-center gap-2" role="button" onclick="changeAssignedUser('${user.initials}')">
                 
@@ -276,17 +276,39 @@ async function buildStyles() {
             </div>     
         `;
 
+         loggedUserDropdownHtml += `
+                
+            <div class="dropdown-item d-inline-flex align-items-center gap-2" role="button" onclick="changeLoggedUser('${user.initials}', '${user.avatar_color}')">
+
+                <div class="d-inline-flex rounded-circle align-items-center justify-content-center fw-bold thirty-two-by-thirty-two" 
+                    style="background-color: ${user.avatar_color}; color: ${getContrastTextColor(user.avatar_color)}">${user.initials}
+                </div>
+        
+                <div class="fw-bold text-dark" data-field="name">${user.name}
+                </div>     
+            </div>
+        `;
+
     });
 
-    usersDropdownHtml += `
+    assignUserDropdownHtml += `
         <hr class="dropdown-divider">
             <button class="dropdown-item" type="button" onclick="changeAssignedUser()">None / Remove User</button>
         `;
 
   
 
-    document.getElementById('assign-user-dropdown').innerHTML = usersDropdownHtml;
-    document.getElementById('login-dropdown').innerHTML = createLoginDropdownHtml();
+    MyApp.assignUserDropdownHtml = assignUserDropdownHtml;
+
+
+    loggedUserDropdownHtml += `
+        <hr class="dropdown-divider">
+            <button class="dropdown-item" type="button" onclick="logout()">Log out</button>
+        `;
+
+    MyApp.loggedUserDropdownHtml =  loggedUserDropdownHtml;
+
+    //document.getElementById('login-dropdown').innerHTML = createLoginDropdownHtml();
 
 
 
@@ -327,7 +349,7 @@ async function buildStyles() {
     //document.getElementById("cleaning-button-menu").innerHTML = cleaningDivsHorizontal;
 
 
-    document.getElementById("legend-contents").innerHTML = `
+    let legendHtml = `
             <hr>
             <div class="p-1">
                 ${occupancyForLegend}
@@ -338,6 +360,7 @@ async function buildStyles() {
             </div>
         
         `;
+    MyApp.legendHtml = legendHtml;
 
 };
 
@@ -511,13 +534,18 @@ function updateOccupancyPriority(key, value) {
 
 }
 
-function updateStyles() {
+function applyStyles() {
 
-    const mapViewDiv = document.getElementById('map-view-contents');
-    const listViewDiv = document.getElementById("list-view-contents")
+    const mapViewDiv = document.getElementById('map-view');
+    //const listViewDiv = document.getElementById("list-view-contents");
 
     // mapViewDiv.classList.add('fading');
     // listViewDiv.classList.add('fading');
+
+    if (mapViewDiv.textContent.trim() === ""){
+        console.log("rooms not rendered yet!")
+        return
+    }
 
     for (const roomId of Object.values(MyApp.roomIdByLayoutId)) {
         // console.log(value);

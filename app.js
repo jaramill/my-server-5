@@ -54,6 +54,7 @@ async function assignSticky() {
  
     if (cleaningForYesterday) {
         for (const room of Object.values(roomIdByLayoutId)) {
+            console.log(room);
             const parsed = JSON.parse(cleaningForYesterday[room]);
             if (parsed && parsed['stateName'] && stickyStates.includes(parsed['stateName'])) {
                 if (!cleaningForToday || (cleaningForToday && !cleaningForToday[room]) || (cleaningForToday && !JSON.parse(cleaningForToday[room])['stateName'])) {

@@ -1,6 +1,8 @@
 // 1. Using a namespace object (Best Practice)
 window.MyApp = {
 
+    occupancyStateByCbrId: {},
+
     specificSheet: null,
     roomIdByLayoutId: { 1: "Room_1", 2: "Room_2", 3: "Room_3", 4: "Room_4", 5: "Room_5", 6: "Room_6", 7: "Room_7", 8: "Room_8", 9: "Room_9", 10: "Room_10", 11: "Room_11", 12: "Room_12", 13: "Room_13", 14: "Room_14", 16: "Room_16", 17: "Room_17", 18: "Room_18", 19: "Room_19", 20: "Room_20", 21: "Room_21", 22: "Room_22", 23: "Room_23", 24: "Room_24", 25: "Room_25", 26: "Room_26", 28: "Room_28", 29: "Room_29", 30: "Room_30", 31: "Room_31", 32: "Room_32", 33: "Room_33", 34: "Room_34", 35: "Room_35", 36: "Room_36", "ST": "Room_27" },
 
@@ -30,7 +32,7 @@ window.MyApp = {
     selectedDate: undefined,
     localLastUpdated: 0,
     //POLL_INTERVAL: 600000, // 600 seconds = 10 min
-    POLL_INTERVAL: 30000, // 30 seconds = 10 min
+    POLL_INTERVAL: 60000, // 60 seconds = 1 min
     MAX_FAILURES: 3,
     pollIntervalId: null,
     consecutiveErrors: 0,
@@ -41,6 +43,12 @@ window.MyApp = {
     cleaningStateColorBorderWidth: undefined,
     selectionBorderColor: undefined,
     selectionBackgroundColor: undefined,
+
+    loggedUserDropdownHtml: null,
+    assignUserDropdownHtml: null,
+    occupancyDropdownHtml: null,
+    cleaningDropdownHtml: null,
+    legendHtml: null,
 
     occupancyStates: {},
     occupancyPriorityByName: {},
@@ -59,104 +67,6 @@ window.MyApp = {
     loggedUserInitials: null,
     loggedUserAvatarColor: null,
 };
-
-
-
-MyApp.currentDate = new Date();
-MyApp.selectedDate = new Date();
-
-MyApp.dateInput = document.getElementById('date-input');
-
-
-MyApp.prevBtn = document.getElementById('prevBtn');
-MyApp.prevBtn.addEventListener('click', () => {
-    MyApp.selectedDate.setDate(MyApp.selectedDate.getDate() - 1);
-    updateDateDisplay();
-    updateDisplay();
-
-});
-
-MyApp.nextBtn = document.getElementById('nextBtn');
-MyApp.nextBtn.addEventListener('click', () => {
-    MyApp.selectedDate.setDate(MyApp.selectedDate.getDate() + 1);
-    updateDateDisplay();
-    updateDisplay();
-
-});
-MyApp.todayBtn = document.getElementById('todayBtn');
-MyApp.todayBtn.addEventListener('click', () => {
-    MyApp.selectedDate.setDate(MyApp.currentDate.getDate());
-    updateDateDisplay();
-    updateDisplay();
-
-});
-
-// Handler to shift days and handle automatic month/year rollovers
-async function updateDisplay() {
-
-    const dateString = dateToDateString(MyApp.selectedDate)
-
-    MyApp.occupancyForSelectedDate = await fetchOccupancyByDate(dateString);
-    MyApp.cleaningForSelectedDate = await fetchCleaningByDate(dateString);
-    MyApp.assignedUsersForSelectedDate = await fetchAssignedUsersByDate(dateString);
-
-    if (!MyApp.occupancyForSelectedDate.exists) {
-        const alertElement = document.getElementById("alert-element");
-        if (alertElement) {
-            alertElement.classList.remove('d-none');
-        }
-
-    }
-
-    await updateStyles();
-
-}
-
-
-// Function to render the formatted date text
-function updateDateDisplay() {
-
-    if (dateToDateString(MyApp.currentDate) !== dateToDateString(MyApp.selectedDate)) {
-
-        document.getElementById('todayBtn').classList.remove('btn-primary');
-        document.getElementById('todayBtn').classList.add('btn-warning');
-    } else {
-        document.getElementById('todayBtn').classList.add('btn-primary');
-        document.getElementById('todayBtn').classList.remove('btn-warning');
-    }
-
-    MyApp.dateDisplay.textContent = MyApp.selectedDate.toLocaleDateString('en-US', {
-        timeZone: 'America/Denver',
-        weekday: 'short',
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-    });
-}
-MyApp.dateInput = document.getElementById('hidden-date');
-MyApp.dateDisplay = document.getElementById('date-display');
-MyApp.calendarBtn = document.getElementById('calendar-btn');
-
-MyApp.calendarBtn.addEventListener('click', () => {
-    if ('showPicker' in HTMLInputElement.prototype) {
-        MyApp.dateInput.showPicker();
-    } else {
-        MyApp.dateInput.focus();
-        MyApp.dateInput.click();
-    }
-});
-
-// Format the selected date into a long date string
-MyApp.dateInput.addEventListener('change', (e) => {
-    if (!e.target.value) return;
-
-    // Append T00:00:00 to prevent timezone offset shifting the day
-    MyApp.selectedDate = new Date(`${e.target.value}T00:00:00`);
-
-    updateDateDisplay();
-    updateDisplay();
-
-});
 
 
 // let localLastUpdated = 0; // Tracks the freshness of client data
@@ -221,7 +131,7 @@ if (!localStorage.getItem("selectionBorderColor")) {
     MyApp.selectionBorderColor = "#FD7E14";
     localStorage.setItem("selectionBorderColor", JSON.stringify(MyApp.selectionBorderColor));
 
-    console.log( MyApp.selectionBorderColor)
+    console.log(MyApp.selectionBorderColor)
 } else {
     MyApp.selectionBorderColor = JSON.parse(localStorage.getItem("selectionBorderColor"));
 
@@ -231,7 +141,7 @@ if (!localStorage.getItem("selectionBackgroundColor")) {
     MyApp.selectionBackgroundColor = "#E8EEF5";
     localStorage.setItem("selectionBackgroundColor", JSON.stringify(MyApp.selectionBackgroundColor));
 
-    console.log( MyApp.selectionBackgroundColor)
+    console.log(MyApp.selectionBackgroundColor)
 } else {
     MyApp.selectionBackgroundColor = JSON.parse(localStorage.getItem("selectionBackgroundColor"));
 
@@ -271,6 +181,46 @@ async function pollServer() {
     }
 }
 
+// Handler to shift days and handle automatic month/year rollovers
+async function updateDisplay() {
+
+    const dateString = dateToDateString(MyApp.selectedDate)
+
+    MyApp.occupancyForSelectedDate = await fetchOccupancyByDate(dateString);
+    MyApp.cleaningForSelectedDate = await fetchCleaningByDate(dateString);
+    MyApp.assignedUsersForSelectedDate = await fetchAssignedUsersByDate(dateString);
+
+    if (!MyApp.occupancyForSelectedDate.exists) {
+        const alertElement = document.getElementById("alert-element");
+        if (alertElement) {
+            alertElement.classList.remove('d-none');
+        }
+
+    }
+
+    applyStyles();
+
+};
+function updateDateDisplay() {
+
+    if (dateToDateString(MyApp.currentDate) !== dateToDateString(MyApp.selectedDate)) {
+
+        document.getElementById('todayBtn').classList.remove('btn-primary');
+        document.getElementById('todayBtn').classList.add('btn-warning');
+    } else {
+        document.getElementById('todayBtn').classList.add('btn-primary');
+        document.getElementById('todayBtn').classList.remove('btn-warning');
+    }
+
+    MyApp.dateDisplay.textContent = MyApp.selectedDate.toLocaleDateString('en-US', {
+        timeZone: 'America/Denver',
+        weekday: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+    });
+}
+
 
 document.addEventListener("DOMContentLoaded", async () => {
 
@@ -289,9 +239,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     //console.log("DOM fully parsed and ready!");
 
-    startPolling();
-
-    buildStyles();
 
     // const cleaningSelectionModal = document.getElementById('cleaningSelectionModal')
     // if (cleaningSelectionModal) {
@@ -342,12 +289,38 @@ document.addEventListener("DOMContentLoaded", async () => {
     // }
 
     MyApp.users = await fetchUsers();
+    MyApp.occupancyStates = await fetchOccupancyStates();
 
-    document.getElementById('login-dropdown').innerHTML = createLoginDropdownHtml();
+    MyApp.occupancyStates.forEach(state => {
 
-    updateLoggedUser();
+        MyApp.occupancyStateByCbrId[state.cbr_id] = state.name;
 
-    updateDateDisplay();
+    });
+
+    MyApp.cleaningStates = await fetchCleaningStates();
+
+
+    //updateLoggedUser();
+
+    buildStyles();
+
+    document.getElementById('login-dropdown').innerHTML = MyApp.loggedUserDropdownHtml;
+
+    document.getElementById('legend-contents').innerHTML = MyApp.legendHtml;
+
+
+
+    renderButtonMenu();
+
+    MyApp.currentDate = new Date();
+    MyApp.selectedDate = new Date();
+
+    // MyApp.dateInput = document.getElementById('date-input');
+
+    MyApp.dateInput = document.getElementById('hidden-date');
+    MyApp.dateDisplay = document.getElementById('date-display');
+    MyApp.calendarBtn = document.getElementById('calendar-btn');
+
 
     const dateString = dateToDateString(MyApp.currentDate)
 
@@ -355,7 +328,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     MyApp.cleaningForSelectedDate = await fetchCleaningByDate(dateString);
     MyApp.assignedUsersForSelectedDate = await fetchAssignedUsersByDate(dateString);
 
-    
 
     if (!MyApp.occupancyForSelectedDate.exists) {
         const alertElement = document.getElementById("alert-element");
@@ -364,45 +336,59 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
     }
+
     renderRooms();
 
-    const button = document.getElementById("myButton");
+    //const button = document.getElementById("myButton");
 
-    // button.addEventListener("click", async function () {
+    MyApp.prevBtn = document.getElementById('prevBtn');
+    MyApp.prevBtn.addEventListener('click', () => {
+        MyApp.selectedDate.setDate(MyApp.selectedDate.getDate() - 1);
+        updateDateDisplay();
+        updateDisplay();
 
-    //     const timestamp  = Date.now();
-    //     const dateString = dateToDateString(MyApp.currentDate);
-    //     const localDate = new Date(`${dateString}T00:00:00`)
-    //     localDate.setDate(localDate.getDate() - 1);
-    //     const cleaningForYesterday = await fetchCleaningByDate(dateString);
-    //     const stickyStates = MyApp.cleaningStates.filter(state => state.sticky === "true").map(item=>item.name);
-    //     if (!MyApp.cleaningForSelectedDate.exists){
-    //         MyApp.cleaningForSelectedDate.data = {};
-    //         MyApp.cleaningForSelectedDate.exists = true;
-    //             for (const room of Object.values(MyApp.roomIdByLayoutId)){
-    //                 MyApp.cleaningForSelectedDate.data[room]= null;
-    //             };
-    //         }
-    //     for (const room of Object.values(MyApp.roomIdByLayoutId)) {
-    //         if(MyApp.cleaningForSelectedDate.data[room]===null || JSON.parse(MyApp.cleaningForSelectedDate.data[room])['stateName']===null){
-    //             stickyStates.forEach(stateName => {
-    //                 if(cleaningForYesterday.data[room] && JSON.parse(cleaningForYesterday.data[room])['stateName']){
-    //                     if (JSON.parse(cleaningForYesterday.data[room])['stateName']===stateName){
-    //                     const stateNameUserTimestamp = { "stateName": stateName, "loggedUserInitials": MyApp.loggedUserInitials, "timestamp": timestamp };
-    //                      MyApp.cleaningForSelectedDate.data[room]= JSON.stringify(stateNameUserTimestamp);
-    //                     }
-    //                 }
-    //             });
-    //         } 
-            
-    //     }
-    //     updateStyles();
+    });
+
+    MyApp.nextBtn = document.getElementById('nextBtn');
+    MyApp.nextBtn.addEventListener('click', () => {
+        MyApp.selectedDate.setDate(MyApp.selectedDate.getDate() + 1);
+        updateDateDisplay();
+        updateDisplay();
+
+    });
+    MyApp.todayBtn = document.getElementById('todayBtn');
+    MyApp.todayBtn.addEventListener('click', () => {
+        MyApp.selectedDate.setDate(MyApp.currentDate.getDate());
+        updateDateDisplay();
+        updateDisplay();
+
+    });
 
 
+    MyApp.calendarBtn.addEventListener('click', () => {
+        if ('showPicker' in HTMLInputElement.prototype) {
+            MyApp.dateInput.showPicker();
+        } else {
+            MyApp.dateInput.focus();
+            MyApp.dateInput.click();
+        }
+    });
+
+    // Format the selected date into a long date string
+    MyApp.dateInput.addEventListener('change', (e) => {
+        if (!e.target.value) return;
+
+        // Append T00:00:00 to prevent timezone offset shifting the day
+        MyApp.selectedDate = new Date(`${e.target.value}T00:00:00`);
+
+        updateDateDisplay();
+        updateDisplay();
+
+    });
 
 
-    // });
 
+    updateDateDisplay();
 
     MyApp.toggleMultipleSelection = document.getElementById('select-multiple');
     MyApp.roomButtons = document.querySelectorAll('.selectable-item, .selectable-row');
@@ -432,8 +418,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
 
-
-    document.getElementById('map-view-contents').addEventListener('click', function (event) {
+    document.getElementById('map-view').addEventListener('click', function (event) {
         // Check if the clicked element is (or is inside) a toggle button
         const isSelectableItem = event.target.closest('.selectable-item');
 
@@ -445,7 +430,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     });
 
-    document.getElementById('list-view-contents').addEventListener('click', function (event) {
+    document.getElementById('list-view').addEventListener('click', function (event) {
         // Check if the clicked element is (or is inside) a toggle button
         const isSelectableItem = event.target.closest('.selectable-row');
 
@@ -482,44 +467,101 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     });
 
+    startPolling();
+
 
 });
 
+document.addEventListener('click', function (e) {
+    // Check if the clicked element matches your dynamic link class
+    if (e.target.matches('.dynamic-tab-link')) {
+        e.preventDefault();
 
-function showConfirmModal(message) {
-    return new Promise((resolve) => {
-        const modalElement = document.getElementById('confirmModal');
-        const bodyElement = document.getElementById('confirmModalBody');
-        const confirmBtn = document.getElementById('confirmActionBtn');
-        const cancelBtn = document.getElementById('confirmCancelBtn');
+        // Get the target tab ID from the link's href (e.g., "#profile")
+        const targetId = e.target.getAttribute('href');
 
-        // Update the message body text
-        bodyElement.textContent = message;
+        // Find the matching tab button in the nav
+        const tabTriggerEl = document.querySelector(`#my-tab button[data-bs-toggle="tab"][data-bs-target="${targetId}"]`);
 
-        // Initialize Bootstrap Modal instance
-        const bootstrapModal = new bootstrap.Modal(modalElement, {
-            backdrop: 'static', // Prevents closing when clicking outside
-            keyboard: false
-        });
+        if (tabTriggerEl) {
+            const tab = bootstrap.Tab.getOrCreateInstance(tabTriggerEl);
+            tab.show();
+        }
+    }
+});
 
-        bootstrapModal.show();
+const targetDiv = document.getElementById('button-menu');
+const tabButtons = document.querySelectorAll('#my-tab button[data-bs-toggle="tab"]');
 
-        // Define cleanup to prevent multiple event listeners stacking up
-        const handleChoice = (choice) => {
-            resolve(choice);
-            bootstrapModal.hide();
-            confirmBtn.removeEventListener('click', onConfirm);
-            modalElement.removeEventListener('hidden.bs.modal', onCancel);
-        };
-
-        const onConfirm = () => handleChoice(true);
-        const onCancel = () => handleChoice(false);
-
-        // Event listeners
-        confirmBtn.addEventListener('click', onConfirm);
-        // Fires if user clicks cancel, close (X), or hits escape
-        modalElement.addEventListener('hidden.bs.modal', onCancel);
+tabButtons.forEach(button => {
+    button.addEventListener('shown.bs.tab', (event) => {
+        
+        // event.target is the newly activated tab [0.6.2]
+        if (event.target.id === 'configuration-tab') {
+            targetDiv.classList.add('d-none');
+        } else {
+            targetDiv.classList.remove('d-none');
+        }
     });
+});
+
+
+document.getElementById('configuration-tab').addEventListener('shown.bs.tab', async (event) => {
+    const trigger = event.target;
+    const targetPane = document.querySelector(trigger.dataset.bsTarget);
+    const url = trigger.dataset.url;
+
+    // Prevent re-fetching if already loaded
+    if (trigger.dataset.loaded === 'true') return;
+
+    try {
+        const response = await fetch('configuration.html');
+        if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+
+        const html = await response.text();
+        targetPane.innerHTML = html;
+
+        //   // Manually execute any <script> tags inside the fetched HTML
+        //   targetPane.querySelectorAll('script').forEach(oldScript => {
+        //     const newScript = document.createElement('script');
+
+        //     // Copy attributes (e.g., src, type)
+        //     Array.from(oldScript.attributes).forEach(attr => {
+        //       newScript.setAttribute(attr.name, attr.value);
+        //     });
+
+        //     // Copy inline script content
+        //     newScript.textContent = oldScript.textContent;
+
+        //     // Replace the inert script with the active one
+        //     oldScript.parentNode.replaceChild(newScript, oldScript);
+        //   });
+
+        loadDynamicScript('/js/uploads.js');
+        loadDynamicScript('/js/parsing.js');
+        loadDynamicScript('/js/users.js');
+        loadDynamicScript('/js/states.js');
+        loadDynamicScript('/js/settings.js');
+
+        // Usage
+
+        // Mark as loaded
+        trigger.dataset.loaded = 'true';
+    } catch (error) {
+        targetPane.innerHTML = `<div class="alert alert-danger">Failed to load content.</div>`;
+        console.error(error);
+    }
+});
+async function loadDynamicScript(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+    const scriptText = await response.text();
+
+    // Create a script element and append it to run the code
+    const script = document.createElement('script');
+    script.textContent = scriptText;
+    document.body.appendChild(script);
 }
 
 

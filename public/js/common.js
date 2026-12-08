@@ -148,12 +148,12 @@ function changeLoggedUser(userInitials, avatarColor) {
     MyApp.loggedUserAvatarColor= avatarColor;
 
     //localStorage.setItem("loggedUser", JSON.stringify(value));
-    if (!localStorage.getItem("loggedUserInitials")) {
-        localStorage.setItem("loggedUserInitials", JSON.stringify(userInitials));
-    }
-    if (!localStorage.getItem("loggedUserAvatarColor")) {
-        localStorage.setItem("loggedUserAvatarColor", JSON.stringify(avatarColor));
-    }
+    // if (!localStorage.getItem("loggedUserInitials")) {
+    //     localStorage.setItem("loggedUserInitials", JSON.stringify(userInitials));
+    // }
+    // if (!localStorage.getItem("loggedUserAvatarColor")) {
+    //     localStorage.setItem("loggedUserAvatarColor", JSON.stringify(avatarColor));
+    // }
 
     let element = document.getElementById(`login-btn`);
     element.innerText = "";
@@ -174,8 +174,8 @@ function logout() {
 
     //localStorage.setItem("loggedUser", JSON.stringify(value));
   
-    localStorage.removeItem("loggedUserInitials");
-    localStorage.removeItem("loggedUserAvatarColor");
+    // localStorage.removeItem("loggedUserInitials");
+    // localStorage.removeItem("loggedUserAvatarColor");
 
     let element = document.getElementById(`login-btn`);
     element.innerHTML = null;
@@ -186,37 +186,48 @@ function logout() {
 
 }
 
-function updateLoggedUser(){
-     if (localStorage.getItem("loggedUserInitials") && localStorage.getItem("loggedUserAvatarColor")) {
-        MyApp.loggedUserInitials =  JSON.parse(localStorage.getItem("loggedUserInitials"));
-        MyApp.loggedUserAvatarColor =  JSON.parse(localStorage.getItem("loggedUserAvatarColor"));
-        changeLoggedUser(MyApp.loggedUserInitials, MyApp.loggedUserAvatarColor);
-    }
-}
+// function updateLoggedUser(){
+//      if (localStorage.getItem("loggedUserInitials") && localStorage.getItem("loggedUserAvatarColor")) {
+//         MyApp.loggedUserInitials =  JSON.parse(localStorage.getItem("loggedUserInitials"));
+//         MyApp.loggedUserAvatarColor =  JSON.parse(localStorage.getItem("loggedUserAvatarColor"));
+//         changeLoggedUser(MyApp.loggedUserInitials, MyApp.loggedUserAvatarColor);
+//     }
+// }
 
-function createLoginDropdownHtml(){
-    let loggedUserDropdownHtml = "";
-    MyApp.users.forEach((user) => {
 
-        loggedUserDropdownHtml += `
-                
-            <div class="dropdown-item d-inline-flex align-items-center gap-2" role="button" onclick="changeLoggedUser('${user.initials}', '${user.avatar_color}')">
 
-                <div class="d-inline-flex rounded-circle align-items-center justify-content-center fw-bold thirty-two-by-thirty-two" 
-                    style="background-color: ${user.avatar_color}; color: ${getContrastTextColor(user.avatar_color)}">${user.initials}
-                </div>
-        
-                <div class="fw-bold text-dark" data-field="name">${user.name}
-                </div>     
-            </div>
-        `;
+function showConfirmModal(message) {
+    return new Promise((resolve) => {
+        const modalElement = document.getElementById('confirmModal');
+        const bodyElement = document.getElementById('confirmModalBody');
+        const confirmBtn = document.getElementById('confirmActionBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+
+        // Update the message body text
+        bodyElement.textContent = message;
+
+        // Initialize Bootstrap Modal instance
+        const bootstrapModal = new bootstrap.Modal(modalElement, {
+            backdrop: 'static', // Prevents closing when clicking outside
+            keyboard: false
+        });
+
+        bootstrapModal.show();
+
+        // Define cleanup to prevent multiple event listeners stacking up
+        const handleChoice = (choice) => {
+            resolve(choice);
+            bootstrapModal.hide();
+            confirmBtn.removeEventListener('click', onConfirm);
+            modalElement.removeEventListener('hidden.bs.modal', onCancel);
+        };
+
+        const onConfirm = () => handleChoice(true);
+        const onCancel = () => handleChoice(false);
+
+        // Event listeners
+        confirmBtn.addEventListener('click', onConfirm);
+        // Fires if user clicks cancel, close (X), or hits escape
+        modalElement.addEventListener('hidden.bs.modal', onCancel);
     });
-
-    loggedUserDropdownHtml += `
-        <hr class="dropdown-divider">
-            <button class="dropdown-item" type="button" onclick="logout()">Log out</button>
-        `;
-
-    return loggedUserDropdownHtml;
-
 }

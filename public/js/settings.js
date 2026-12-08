@@ -73,13 +73,11 @@ document.getElementById('settings-nav-button').addEventListener('click', async f
 
   let selectionBorderColorValue = JSON.parse(localStorage.getItem("selectionBorderColor"));
 
-  console.log("selectionBorderColorValue", selectionBorderColorValue)
 
   if (selectionBorderColorValue) (document.getElementById('selectionBorderColor').value = selectionBorderColorValue);
 
   let selectionBackgroundColorValue = JSON.parse(localStorage.getItem("selectionBackgroundColor"));
 
-  console.log("selectionBackgroundColorValue", selectionBackgroundColorValue)
 
   if (selectionBackgroundColorValue) (document.getElementById('selectionBackgroundColor').value = selectionBackgroundColorValue);
 
