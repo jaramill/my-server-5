@@ -189,10 +189,14 @@ async function updateDisplay() {
     MyApp.occupancyForSelectedDate = await fetchOccupancyByDate(dateString);
     MyApp.cleaningForSelectedDate = await fetchCleaningByDate(dateString);
     MyApp.assignedUsersForSelectedDate = await fetchAssignedUsersByDate(dateString);
-
-    if (!MyApp.occupancyForSelectedDate.exists) {
-        const alertElement = document.getElementById("alert-element");
+    const alertElement = document.getElementById("alert-element");
+    if (MyApp.occupancyForSelectedDate.exists) {
         if (alertElement) {
+            alertElement.classList.add('d-none');
+        }
+
+    } else {
+         if (alertElement) {
             alertElement.classList.remove('d-none');
         }
 

@@ -158,6 +158,7 @@ async function deleteCsvAndOccupancy(id) {
         // Action to take if user clicked Cancel
         console.log("Action canceled.");
     };
+    updateDisplay();
 }
 
 //document.getElementById("file-input").addEventListener("change", handleFileSelection);
@@ -288,8 +289,6 @@ function hidePreview() {
     }
 }
 
-
-
 async function uploadCsvAndOccupancyForMultiple(event, csvObject, parsedObject, roomOccupancyByDate) {
 
     const uploadsTable = document.getElementById('uploads-table')
@@ -312,6 +311,8 @@ async function uploadCsvAndOccupancyForMultiple(event, csvObject, parsedObject, 
     document.getElementById("upload-table-count").innerText = `Showing ${uploadsTableBody.rows.length} of ${uploadsTableBody.rows.length} uploads`
 
     //hiddenDivMultiple.classList.add('d-none');
+
+    updateDisplay();
 
 }
 
@@ -347,6 +348,7 @@ async function uploadCsvandOccupancy(csvName, csvMonth, csvDateGenerated, csvStr
     } catch (error) {
         console.error('Network Error:', error);
     }
+    updateDisplay();
 }
 
 
@@ -365,4 +367,5 @@ async function deleteOccupancy(csvMonth) {
     } catch (error) {
         console.error('Network Error:', error);
     }
+    updateDisplay();
 }
