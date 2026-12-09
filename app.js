@@ -337,9 +337,9 @@ async function assignSticky() {
 
             stmt = db.prepare("INSERT INTO occupancy_states (name, color, icon_filename, icon_svg, cbr_id, priority, sticky) VALUES (?, ?, ?, ?, ?, ?, ?)");
             stmt.run("Turnover", "#8c68cd", turnoverIconFilename, turnoverIconSVG, "XY", "1", "false");
-            stmt.run("Check Out", "#3d8bfd", checkoutIconFilename, checkoutIconSVG, "XX", "2", "false");
-            stmt.run("Vacant", "#ffffff", vacantIconFilename, vacantIconSVG, "-", "3", "false");
+            stmt.run("CheckOut", "#3d8bfd", checkoutIconFilename, checkoutIconSVG, "XX", "2", "false");
             stmt.run("Occupied", "#a3cfbb", occupiedIconFilename, occupiedIconSVG, "X", "4", "false");
+            stmt.run("Vacant", "#ffffff", vacantIconFilename, vacantIconSVG, "-", "3", "false");
             //stmt.run("X", 3, "Accommodation booked; at least one booking is staying at least one more night", "Occupied", "OCC", "#479f76", "false");
             stmt.run("Maintenance", "#adb5bd", maintenanceFilename, maintenanceIconSVG, "n/a", "5", "false")
 
