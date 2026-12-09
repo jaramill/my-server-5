@@ -212,13 +212,17 @@ function updateDateDisplay() {
         document.getElementById('todayBtn').classList.remove('btn-warning');
     }
 
-    MyApp.dateDisplay.textContent = MyApp.selectedDate.toLocaleDateString('en-US', {
+    const formattedDate = MyApp.selectedDate.toLocaleDateString('en-US', {
         timeZone: 'America/Denver',
         weekday: 'short',
         year: 'numeric',
         month: 'short',
         day: 'numeric'
     });
+
+    MyApp.dateDisplay.textContent = formattedDate;
+    MyApp.printTitleDate.textContent = formattedDate;
+
 }
 
 
@@ -318,6 +322,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // MyApp.dateInput = document.getElementById('date-input');
 
     MyApp.dateInput = document.getElementById('hidden-date');
+    MyApp.printTitleDate = document.getElementById('print-title-date');
     MyApp.dateDisplay = document.getElementById('date-display');
     MyApp.calendarBtn = document.getElementById('calendar-btn');
 

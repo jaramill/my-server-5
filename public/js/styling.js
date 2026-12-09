@@ -32,7 +32,6 @@ function buildStyles() {
     MyApp.specificSheet = document.getElementById("theme-styles").sheet;
 
     let occupancyForLegend = "";
-    occupancyForLegend += `<div class="d-flex"><h6>Occupancy</h6></div>`;
 
     occupancyDropdownHtml = "";
 
@@ -95,10 +94,10 @@ function buildStyles() {
 
 
         occupancyForLegend += `
-            <div class="d-flex align-items-center gap-2 my-1">
-                <div class="position-relative legend-color-box">
-                    <div class="position-absolute top-0 start-0 w-100 h-100 legend-background-box"></div>
-                    <div class="position-absolute top-0 start-0 w-100 h-100 occupancy-background-${occupancyStateNameDash}"></div>
+            <div class="d-flex align-items-center gap-2 my-2">
+                <div class="position-relative bigger-legend-color-box">
+                    <div class="position-absolute top-0 start-0 w-100 h-100 border legend-background-box"></div>
+                    <div class="position-absolute top-0 start-0 w-100 h-100 border occupancy-background-${occupancyStateNameDash}"></div>
                 </div>
                 <div>${state.name}
                 </div>
@@ -109,7 +108,7 @@ function buildStyles() {
              <div class="dropdown-item d-flex align-items-center gap-2 my-1" role="button" onclick="changeState('occupancy', '${state.name}')">
                <div class="position-relative legend-color-box">
                     <div class="position-absolute top-0 start-0 w-100 h-100 legend-background-box"></div>
-                    <div class="position-absolute top-0 start-0 w-100 h-100 occupancy-background-${occupancyStateNameDash}"></div>
+                    <div class="position-absolute top-0 start-0 w-100 h-100 border occupancy-background-${occupancyStateNameDash}"></div>
                 </div>
                 <div>
                     ${state.name}
@@ -123,7 +122,6 @@ function buildStyles() {
 
 
     let cleaningForLegend = "";
-    cleaningForLegend += `<div class="d-flex"><h6>Cleaning</h6></div>`;
 
     if (MyApp.cleaningStateColorArea === "borderOption") {
         cleaningForLegend += `<div>(color border only)</div>`
@@ -217,10 +215,10 @@ function buildStyles() {
 
 
         cleaningForLegend += `
-            <div class="d-flex align-items-center gap-2 my-1">
-                <div class="position-relative legend-color-box">
+            <div class="d-flex align-items-center gap-2 my-2">
+                <div class="position-relative bigger-legend-color-box">
                     <div class="position-absolute top-0 start-0 w-100 h-100 legend-background-box"></div>
-                    <div class="position-absolute top-0 start-0 w-100 h-100 cleaning-background-all-${cleaningStateNameDash}"></div>    
+                    <div class="position-absolute top-0 start-0 w-100 h-100 border cleaning-background-all-${cleaningStateNameDash}"></div>    
                 </div>
                 <div>${state.name}
                 </div>
@@ -232,7 +230,7 @@ function buildStyles() {
              <div class="dropdown-item d-flex align-items-center gap-2 my-1" role="button" onclick="changeState('cleaning', '${state.name}')">
                <div class="position-relative legend-color-box">
                     <div class="position-absolute top-0 start-0 w-100 h-100 legend-background-box"></div>
-                    <div class="position-absolute top-0 start-0 w-100 h-100 cleaning-background-all-${cleaningStateNameDash}"></div>
+                    <div class="position-absolute top-0 start-0 w-100 h-100 border cleaning-background-all-${cleaningStateNameDash}"></div>
                 </div>
                 <div>
                     ${state.name}
@@ -350,12 +348,16 @@ function buildStyles() {
 
 
     let legendHtml = `
-            <hr>
-            <div class="p-1">
+            <div class="d-flex pb-2 align-items-center">
+                <h6>Legend</h6>
+                <button type="button" class="btn-close ms-auto d-print-none" data-bs-toggle="collapse" data-bs-target="#legend-contents" aria-label="Close"></button>
+            </div>
+            <div class="py-2">
+                <h6>Occupancy</h6>
                 ${occupancyForLegend}
             </div>
-            <hr>
-            <div class="p-1">
+            <div class="py-2">
+                <h6>Cleaning</h6>
                 ${cleaningForLegend}
             </div>
         

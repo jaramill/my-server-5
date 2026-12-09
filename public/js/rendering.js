@@ -1,11 +1,13 @@
 
 
 
-function renderButtonMenu(){
+function renderButtonMenu() {
 
-    let buttonMenuHtml = `
-        <button class="btn btn-sm custom-menu-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#leftSheet"
-        aria-controls="leftSheet">
+  let buttonMenuHtml = `
+      <!--<button class="btn btn-sm custom-menu-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#leftSheet"
+        aria-controls="leftSheet">-->
+      <button class="btn btn-sm custom-menu-btn" type="button" data-bs-toggle="collapse" data-bs-target="#legend-contents"
+        aria-controls="legend-contents">
 
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 400 400">
           <defs xmlns="http://www.w3.org/2000/svg" />
@@ -168,98 +170,76 @@ function renderButtonMenu(){
         <input class="form-check-input border border-dark" type="checkbox" role="switch" id="select-multiple">
         <label class="form-check-label" for="select-multiple">Bulk Select</label>
       </div>
-
-    </div>
-
-    <div class="collapse mt-2" id="occupancy-counts">
-      <div class="card card-body">
-        <div class="d-flex justify-content-between align-items-start">
-          <table id="summary-table" class="table w-auto table-bordered table-hover align-middle mb-0">
-            <thead>
-              <tr>
-                <th scope="col" class="ps-2">Occupancy</th>
-                <th scope="col" class="text-end pe-2">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-            </tbody>
-          </table>
-
-          <!-- Close Button Inside the Collapse -->
-          <button type="button" class="btn-close" data-bs-toggle="collapse" data-bs-target="#occupancy-counts"
-            aria-label="Close"></button>
-        </div>
-      </div>
     `;
 
-    document.getElementById('button-menu').innerHTML = buttonMenuHtml;
+  document.getElementById('button-menu').innerHTML = buttonMenuHtml;
 }
 
 function renderRooms() {
 
 
-    document.getElementById('map-view').innerHTML = renderRoomsMapMode();
+  document.getElementById('map-view-contents').innerHTML = renderRoomsMapMode();
 
-    //const listViewDiv = document.getElementById("list-view-contents")
+  //const listViewDiv = document.getElementById("list-view-contents")
 
-    const listViewTable = document.getElementById('list-view-table');
-    const listViewTableBody = listViewTable.getElementsByTagName("tbody")[0];
+  const listViewTable = document.getElementById('list-view-table');
+  const listViewTableBody = listViewTable.getElementsByTagName("tbody")[0];
 
-    listViewTableBody.innerHTML = renderRoomsListMode();
+  listViewTableBody.innerHTML = renderRoomsListMode();
 
-    const summaryTable = document.getElementById('summary-table');
-    const summaryTableBody = summaryTable.getElementsByTagName("tbody")[0];
+  const summaryTable = document.getElementById('summary-table');
+  const summaryTableBody = summaryTable.getElementsByTagName("tbody")[0];
 
-    summaryTableBody.innerHTML = renderSummaryTable();
+  summaryTableBody.innerHTML = renderSummaryTable();
 
-    const headers = listViewTable.querySelectorAll('thead th');
+  const headers = listViewTable.querySelectorAll('thead th');
 
-    listViewTable.querySelector('thead').addEventListener('click', (event) => {
-        const button = event.target.closest('button');
-        if (!button) return;
+  listViewTable.querySelector('thead').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
 
-        const th = button.closest('th');
-        const colIndex = th.cellIndex;
-        const isNumeric = th.dataset.type === 'number';
-        const currentSort = th.getAttribute('aria-sort');
-        const isAsc = currentSort !== 'ascending';
+    const th = button.closest('th');
+    const colIndex = th.cellIndex;
+    const isNumeric = th.dataset.type === 'number';
+    const currentSort = th.getAttribute('aria-sort');
+    const isAsc = currentSort !== 'ascending';
 
-        // Reset aria-sort on all headers, then set on the active column
-        headers.forEach(header => header.removeAttribute('aria-sort'));
-        th.setAttribute('aria-sort', isAsc ? 'ascending' : 'descending');
+    // Reset aria-sort on all headers, then set on the active column
+    headers.forEach(header => header.removeAttribute('aria-sort'));
+    th.setAttribute('aria-sort', isAsc ? 'ascending' : 'descending');
 
-        // Convert rows to an array and sort
-        const rows = Array.from(listViewTableBody.querySelectorAll('tr'));
+    // Convert rows to an array and sort
+    const rows = Array.from(listViewTableBody.querySelectorAll('tr'));
 
-        rows.sort((rowA, rowB) => {
-            const cellA = rowA.cells[colIndex].textContent.trim();
-            const cellB = rowB.cells[colIndex].textContent.trim();
+    rows.sort((rowA, rowB) => {
+      const cellA = rowA.cells[colIndex].textContent.trim();
+      const cellB = rowB.cells[colIndex].textContent.trim();
 
-            if (isNumeric) {
-                return isAsc ? Number(cellA) - Number(cellB) : Number(cellB) - Number(cellA);
-            }
+      if (isNumeric) {
+        return isAsc ? Number(cellA) - Number(cellB) : Number(cellB) - Number(cellA);
+      }
 
-            return isAsc
-                ? cellA.localeCompare(cellB, undefined, { numeric: true, sensitivity: 'base' })
-                : cellB.localeCompare(cellA, undefined, { numeric: true, sensitivity: 'base' });
-        });
-
-        // Re-append rows in their new order (moves existing DOM nodes without cloning)
-        listViewTableBody.append(...rows);
+      return isAsc
+        ? cellA.localeCompare(cellB, undefined, { numeric: true, sensitivity: 'base' })
+        : cellB.localeCompare(cellA, undefined, { numeric: true, sensitivity: 'base' });
     });
+
+    // Re-append rows in their new order (moves existing DOM nodes without cloning)
+    listViewTableBody.append(...rows);
+  });
 }
 
 function renderSummaryTable() {
 
-    let summaryTableHtml = "";
+  let summaryTableHtml = "";
 
-    const listViewTable = document.getElementById('list-view-table');
-    const listViewTableBody = listViewTable.getElementsByTagName("tbody")[0];
+  const listViewTable = document.getElementById('list-view-table');
+  const listViewTableBody = listViewTable.getElementsByTagName("tbody")[0];
 
-    MyApp.occupancyStates.forEach(state => {
-        const occupancyStateNameDash = state.name.replace(/\s+/g, "-");
-        const className = `occupancy-badge-${occupancyStateNameDash}`;
-        summaryTableHtml += `
+  MyApp.occupancyStates.forEach(state => {
+    const occupancyStateNameDash = state.name.replace(/\s+/g, "-");
+    const className = `occupancy-badge-${occupancyStateNameDash}`;
+    summaryTableHtml += `
             <tr>
                 <td>
                  <span data-field="occupancy" class="custom-badge occupancy-badge-${occupancyStateNameDash}">
@@ -275,62 +255,62 @@ function renderSummaryTable() {
 
             </tr>
         `;
-    });
-    return summaryTableHtml
+  });
+  return summaryTableHtml
 };
 
 function renderRoomsListMode() {
 
-    let buildingCode = "";
-    let list = [];
+  let buildingCode = "";
+  let list = [];
 
-    let listViewTableHtml = "";
+  let listViewTableHtml = "";
 
-    [MyApp.francisPlace2ndFloorList2, MyApp.marianHall1stFloorList2, MyApp.marianHall2ndFloorList2].forEach((layout) => {
-        buildingCode = layout[0];
-        list = layout.splice(1);
-        list.forEach((cell) => {
+  [MyApp.francisPlace2ndFloorList2, MyApp.marianHall1stFloorList2, MyApp.marianHall2ndFloorList2].forEach((layout) => {
+    buildingCode = layout[0];
+    list = layout.splice(1);
+    list.forEach((cell) => {
 
-            listViewTableHtml += makeCellHtmlForList(cell, buildingCode);
-        });
-
+      listViewTableHtml += makeCellHtmlForList(cell, buildingCode);
     });
 
-
-    return listViewTableHtml;
-
-    function makeCellHtmlForList(cell, buildingCode) {
-
-        let roomId = MyApp.roomIdByLayoutId[cell];
-        let occupancyStateName = "";
-        let cleaningStateName = "";
-        let occupancyStateNameDash = "";
-        let cleaningStateNameDash = "";
-        let userInitials = "";
-        let userInitialsDash = "";
-        let cleaningUserInitials = "";
-        let cleaningUserInitialsDash = "";
-
-        let occupancyPriority = "";
+  });
 
 
-        if (MyApp.occupancyForSelectedDate.exists && MyApp.occupancyForSelectedDate.data[roomId]) {
-            occupancyStateName = JSON.parse(MyApp.occupancyForSelectedDate.data[roomId])[`stateName`];
-            occupancyStateNameDash = occupancyStateName.replace(/\s+/g, "-");
-            occupancyPriority = MyApp.occupancyPriorityByName[occupancyStateName];
-        }
-        if (MyApp.cleaningForSelectedDate.exists && MyApp.cleaningForSelectedDate.data[roomId]) {
-            const parsed = JSON.parse(MyApp.cleaningForSelectedDate.data[roomId])
-            cleaningStateName = parsed[`stateName`];
-            cleaningUserInitials = parsed[`loggedUserInitials`];
-            cleaningStateNameDash = cleaningStateName.replace(/\s+/g, "-");
-            cleaningUserInitialsDash = cleaningUserInitials.replace(/\s+/g, "-");
-        }
-        if (MyApp.assignedUsersForSelectedDate.exists && MyApp.assignedUsersForSelectedDate.data[roomId]) {
-            userInitials = MyApp.assignedUsersForSelectedDate.data[roomId];
-            userInitialsDash = userInitials.replace(/\s+/g, "-");
-        }
-        let cellHtmlList = ` 
+  return listViewTableHtml;
+
+  function makeCellHtmlForList(cell, buildingCode) {
+
+    let roomId = MyApp.roomIdByLayoutId[cell];
+    let occupancyStateName = "";
+    let cleaningStateName = "";
+    let occupancyStateNameDash = "";
+    let cleaningStateNameDash = "";
+    let userInitials = "";
+    let userInitialsDash = "";
+    let cleaningUserInitials = "";
+    let cleaningUserInitialsDash = "";
+
+    let occupancyPriority = "";
+
+
+    if (MyApp.occupancyForSelectedDate.exists && MyApp.occupancyForSelectedDate.data[roomId]) {
+      occupancyStateName = JSON.parse(MyApp.occupancyForSelectedDate.data[roomId])[`stateName`];
+      occupancyStateNameDash = occupancyStateName.replace(/\s+/g, "-");
+      occupancyPriority = MyApp.occupancyPriorityByName[occupancyStateName];
+    }
+    if (MyApp.cleaningForSelectedDate.exists && MyApp.cleaningForSelectedDate.data[roomId]) {
+      const parsed = JSON.parse(MyApp.cleaningForSelectedDate.data[roomId])
+      cleaningStateName = parsed[`stateName`];
+      cleaningUserInitials = parsed[`loggedUserInitials`];
+      cleaningStateNameDash = cleaningStateName.replace(/\s+/g, "-");
+      cleaningUserInitialsDash = cleaningUserInitials.replace(/\s+/g, "-");
+    }
+    if (MyApp.assignedUsersForSelectedDate.exists && MyApp.assignedUsersForSelectedDate.data[roomId]) {
+      userInitials = MyApp.assignedUsersForSelectedDate.data[roomId];
+      userInitialsDash = userInitials.replace(/\s+/g, "-");
+    }
+    let cellHtmlList = ` 
             <tr data-id="${roomId}" class="selectable-row" role="button" data-bs-toggle="button" tabindex="0">
                 <td class="ps-2" data-label="Room: ">
                     <span class="fs-5" data-field="room-id">${cell}
@@ -377,84 +357,84 @@ function renderRoomsListMode() {
             </tr>
            
         `;
-        return cellHtmlList;
-    }
+    return cellHtmlList;
+  }
 
 };
 function renderRoomsMapMode() {
 
-    let html = "";
-    [MyApp.francisPlace2ndFloorLayout, MyApp.marianHall1stFloorLayout, MyApp.marianHall2ndFloorLayout].forEach((layout) => {
-        layout.forEach((list) => {
+  let html = "";
+  [MyApp.francisPlace2ndFloorLayout, MyApp.marianHall1stFloorLayout, MyApp.marianHall2ndFloorLayout].forEach((layout) => {
+    layout.forEach((list) => {
 
-            if (list.length == 6) {
+      if (list.length == 6) {
 
-                html += `
+        html += `
                     <div class="row g-0 row-cols-6 custom-row">
                     
                     `;
 
-                list.forEach(cell => {
-                    html += makeCellHtml(cell);
-                });
-                html += `
+        list.forEach(cell => {
+          html += makeCellHtml(cell);
+        });
+        html += `
                     </div>`;
 
-            } else if (list.length == 1) {
-                html += `
+      } else if (list.length == 1) {
+        html += `
                     <div class="row g-0 m-2">
-                        <div class="d-block d-md-none"><hr></div>
-                        <div class="d-none d-md-block">${list[0]}</div>
+                        <div class="d-block d-md-none d-print-none"><hr></div>
+                        <div class="d-none d-md-block d-print-block">${list[0]}</div>
                     </div>
                     `;
-            }
-        });
+      }
     });
+  });
 
-    return html;
+  return html;
 
-    function makeCellHtml(cell) {
+  function makeCellHtml(cell) {
 
-        let cellHtml = "";
+    let cellHtml = "";
 
-        if (cell == "HK") {
-            cellHtml = `
+    if (cell === "HK") {
+      cellHtml = `
                         <div class="col cell-border-margin d-flex justify-content-center align-items-center">
                             <span id="map-view-spinner" class="spinner-border spinner-border-sm text-primary d-none" role="status" aria-hidden="true"></span>
                         </div>
                         `;
-        } else if (cell !== "-") {
+    } else if (cell !== "-") {
 
-            let roomId = MyApp.roomIdByLayoutId[cell];
-            let occupancyStateName = "";
-            let cleaningStateName = "";
-            let occupancyStateNameDash = "";
-            let cleaningStateNameDash = "";
-            let userInitials = "";
-            let userInitialsDash = "";
-            let cleaningUserInitials = "";
-            let cleaningUserInitialsDash = "";
+      let roomId = MyApp.roomIdByLayoutId[cell];
+      let occupancyStateName = "";
+      let cleaningStateName = "";
+      let occupancyStateNameDash = "";
+      let cleaningStateNameDash = "";
+      let userInitials = "";
+      let userInitialsDash = "";
+      let cleaningUserInitials = "";
+      let cleaningUserInitialsDash = "";
 
-            if (MyApp.occupancyForSelectedDate.exists && MyApp.occupancyForSelectedDate.data[roomId]) {
-                occupancyStateName = JSON.parse(MyApp.occupancyForSelectedDate.data[roomId])[`stateName`];
-                occupancyStateNameDash = occupancyStateName.replace(/\s+/g, "-");
-                occupancyPriority = MyApp.occupancyPriorityByName[occupancyStateName];
-            }
-            if (MyApp.cleaningForSelectedDate.exists && MyApp.cleaningForSelectedDate.data[roomId]) {
-                const parsed = JSON.parse(MyApp.cleaningForSelectedDate.data[roomId])
-                cleaningStateName = parsed[`stateName`];
-                cleaningUserInitials = parsed[`loggedUserInitials`];
-                cleaningStateNameDash = cleaningStateName.replace(/\s+/g, "-");
-                cleaningUserInitialsDash = cleaningUserInitials.replace(/\s+/g, "-");
-            }
-            if (MyApp.assignedUsersForSelectedDate.exists && MyApp.assignedUsersForSelectedDate.data[roomId]) {
-                userInitials = MyApp.assignedUsersForSelectedDate.data[roomId];
-                userInitialsDash = userInitials.replace(/\s+/g, "-");
-            }
+      if (MyApp.occupancyForSelectedDate.exists && MyApp.occupancyForSelectedDate.data[roomId]) {
+        occupancyStateName = JSON.parse(MyApp.occupancyForSelectedDate.data[roomId])[`stateName`];
+        occupancyStateNameDash = occupancyStateName.replace(/\s+/g, "-");
+        occupancyPriority = MyApp.occupancyPriorityByName[occupancyStateName];
+      }
+      if (MyApp.cleaningForSelectedDate.exists && MyApp.cleaningForSelectedDate.data[roomId]) {
+        const parsed = JSON.parse(MyApp.cleaningForSelectedDate.data[roomId])
+        cleaningStateName = parsed[`stateName`];
+        cleaningUserInitials = parsed[`loggedUserInitials`];
+        cleaningStateNameDash = cleaningStateName.replace(/\s+/g, "-");
+        cleaningUserInitialsDash = cleaningUserInitials.replace(/\s+/g, "-");
+      }
+      if (MyApp.assignedUsersForSelectedDate.exists && MyApp.assignedUsersForSelectedDate.data[roomId]) {
+        userInitials = MyApp.assignedUsersForSelectedDate.data[roomId];
+        userInitialsDash = userInitials.replace(/\s+/g, "-");
+      }
 
 
 
-            cellHtml = `
+      cellHtml = `
                         <div class="col position-relative cell-border-margin">
                             <div class="position-absolute top-0 start-0 w-100 h-100 occupancy-background-${occupancyStateNameDash}" id="${roomId}-occupancy-map-mode" data-id="${occupancyStateName}">
                             </div>
@@ -467,32 +447,56 @@ function renderRoomsMapMode() {
                                     ${cell}
                                 </div>     
                             </div>
-                            <div  class="position-absolute top-0 end-0 justify-content-end " data-id="${userInitials}">
-                                <div id="${roomId}-assigned-user-map-mode" class="d-inline-flex align-items-center justify-content-center fw-bold small twenty-four-by-twenty-four user-background-${userInitialsDash}">
+                            <div  class="position-absolute top-0 end-0" data-id="${userInitials}">
+                                <div id="${roomId}-assigned-user-map-mode" class="d-flex justify-content-center align-items-center fw-bold small responsive-assigned-user-initials-container user-background-${userInitialsDash}">
                                     ${userInitials}
                                 </div>
                             
                             </div>
                             <div class="position-absolute bottom-0 end-0 justify-content-end">
-                                <div id="${roomId}-cleaning-user-map-mode" class="d-inline-flex rounded-circle align-items-center justify-content-center fw-bold small m-1 twenty-four-by-twenty-four user-background-${cleaningUserInitialsDash}">
+                                <div id="${roomId}-cleaning-user-map-mode" class="d-inline-flex rounded-circle align-items-center justify-content-center fw-bold small m-0 m-lg-1 twenty-four-by-twenty-four user-background-${cleaningUserInitialsDash}">
                                     ${cleaningUserInitials}
                                 </div>
                             </div>
                             <button data-id="${roomId}" class="btn selectable-item position-absolute top-0 start-0 w-100 h-100" data-bs-toggle="button" aria-pressed="false">
                                             
                             </button>
-                            
-                        </div>
                         `;
 
-        } else {
-            cellHtml = `
+      
+      if (cell == 13 || cell == 23 || cell == 25 || cell == 35)
+        cellHtml += `
+                            <div class="position-absolute d-flex justify-content-center bg-primary fw-bold text-white small w-100 top-100 start-50">
+                                <!-- Shown ONLY on mobile/smaller screens (hidden on lg and up) -->
+                                <div class="d-block d-md-none">
+                                    Sh.Bath
+                                </div>
+
+                                <!-- Shown ONLY on large screens (hidden by default, shown on lg and up) -->
+                                <div class="d-none d-md-block">
+                                  Share Bath
+                                </div>
+                            </div>
+                              `;
+      if (cell == 23 || cell == 21)
+        cellHtml += `
+                            <div class="position-absolute w-100 bottom-0 start-0 wheelchair">
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><g transform="translate(200, 200) translate(-200, -200) scale(0.78125) translate(-144, -144)" fill="#000"><g xmlns="http://www.w3.org/2000/svg" fill="#000000"><path d="m493.86 348.83c0-8.6914-7.0469-15.742-15.742-15.742h-65.875l-3.125-15.793c-3.3867-17.059-19.949-28.148-37.008-24.766-17.059 3.3789-28.141 19.949-24.766 37.008l20.152 101.71c3.6523 18.438 19.828 31.707 38.613 31.707h92.629l55.781 101.27c5.2422 9.5156 17.215 12.98 26.734 7.7383 9.5234-5.25 12.988-17.215 7.7461-26.734l-60.141-109.13c-6.918-12.57-20.137-20.371-34.48-20.371h-65.77l-10.133-51.145h59.637c8.7031.0 15.746-7.0547 15.746-15.742z" fill="#000000" id="svg-el-0" /><path d="m311.79 374.26c7.9023-3.6289 11.367-12.973 7.7383-20.875-3.6289-7.9023-12.973-11.367-20.875-7.7383-69.141 31.73-99.48 113.52-67.738 182.66 31.723 69.148 113.51 99.488 182.66 67.746 34.047-15.617 60.262-44.438 72.613-79.805 2.8672-8.2031-1.4727-17.184-9.6758-20.051-8.2109-2.8672-17.191 1.4727-20.059 9.6758-9.5234 27.285-29.75 49.508-56.008 61.559-53.34 24.473-116.43 1.0859-140.91-52.262-24.48-53.355-1.082-116.43 52.258-140.91z" fill="#000000" id="svg-el-1" /><path d="m391.36 230.75c0 17.391-14.098 31.488-31.488 31.488-17.391.0-31.488-14.098-31.488-31.488s14.098-31.488 31.488-31.488c17.391.0 31.488 14.098 31.488 31.488" fill="#000000" id="svg-el-21" /></g></g></svg>
+                            </div>
+                              `;
+      cellHtml += `              
+                        </div>
+                        `
+
+
+    } else {
+      cellHtml = `
                         <div class="col cell-no-border-margin">
                         </div>
                         `;
-        };
-        return cellHtml;
-    }
+    };
+    return cellHtml;
+  }
 
 };
 

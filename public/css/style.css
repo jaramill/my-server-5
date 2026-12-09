@@ -1,3 +1,53 @@
+
+@media print {
+  /* Force the browser to print background colors */
+  body {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Change or set a custom print background color */
+  .custom-print-bg {
+    background-color: #ffffff !important;
+  }
+}
+
+@media print {
+  /* Remove default browser print margins */
+  @page {
+    margin: 2cm 1.5cm 2cm 1.5cm;
+  }  
+}
+
+
+/* Mobile first (< 768px) */
+.responsive-assigned-user-initials-container {
+  width: 20px;
+  height: 20px;
+}
+
+/* Medium devices (tablets, 768px and up) */
+@media (min-width: 768px) {
+  .responsive-assigned-user-initials-container {
+    width: 24px;
+    height: 24px
+  }
+}
+
+.wheelchair svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Medium devices (tablets, 768px and up) */
+@media (min-width: 768px) {
+  .wheelchair svg {
+    width: 24px;
+    height: 24px
+  }
+}
+
+
 :root {
   --body-bg-color: #eee;
   --number-bg-radius: 0px;
@@ -158,6 +208,11 @@ tr.selectable-row.active {
 .legend-color-box {
   width: 1.5rem;
   height: 1.5rem
+}
+
+.bigger-legend-color-box {
+  width: 2rem;
+  height: 2rem;
 }
 
 

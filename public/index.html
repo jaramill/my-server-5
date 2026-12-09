@@ -29,7 +29,7 @@
 </head>
 
 <body>
-  <div class="sticky-top top-nav-and-button-menu  ">
+  <div class="sticky-top top-nav-and-button-menu">
     <nav class="navbar navbar-expand py-1">
       <div class="container-fluid">
 
@@ -65,8 +65,7 @@
           </li>
           <li class="nav-item">
             <button class="nav-link" id="configuration-tab" data-bs-toggle="tab" data-bs-target="#configuration"
-              type="button" role="tab" aria-controls="configuration"
-              aria-selected="false">Configuration</button>
+              type="button" role="tab" aria-controls="configuration" aria-selected="false">Configuration</button>
           </li>
 
         </ul>
@@ -87,9 +86,29 @@
 
       </div>
     </nav>
-    <div id="button-menu" class="container d-flex flex-wrap align-items-center gap-2 bg-white rounded">
+    <div id="button-menu" class="container d-print-none d-flex flex-wrap align-items-center gap-2 bg-white rounded">
 
 
+    </div>
+  </div>
+  <div class="container collapse mt-2" id="occupancy-counts">
+    <div class="card card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <table id="summary-table" class="table w-auto table-bordered table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col" class="ps-2">Occupancy</th>
+              <th scope="col" class="text-end pe-2">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+          </tbody>
+        </table>
+
+        <!-- Close Button Inside the Collapse -->
+        <button type="button" class="btn-close" data-bs-toggle="collapse" data-bs-target="#occupancy-counts"
+          aria-label="Close"></button>
+      </div>
     </div>
   </div>
   <div class="offcanvas offcanvas-start" tabindex="-1" id="leftSheet" data-bs-backdrop="false" and data-bs-scroll="true"
@@ -103,9 +122,7 @@
 
     <!-- Body -->
     <div class="offcanvas-body p-1">
-      <div id="legend-contents">
 
-      </div>
     </div>
 
   </div>
@@ -115,8 +132,13 @@
         </div>
       </div> -->
   <div id="alert-element" class="container alert alert-warning alert-dismissible fade show d-none" role="alert">
-    <span id="alert-contents">No occupancy data found for this date, please </span><a href="#configuration" class="dynamic-tab-link">upload</a><span> a CampBrain csv file</span>
+    <span id="alert-contents">No occupancy data found for this date, please </span><a href="#configuration"
+      class="dynamic-tab-link">upload</a><span> a CampBrain csv file</span>
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+
+  <div class="container d-none d-print-block" >
+    <span class=" f-5">FRC Housekeeping for </span><span class="f-5" id="print-title-date"></span>
   </div>
 
   <!-- <div class="d-flex justify-content-center align-items-center m-2">
@@ -128,18 +150,25 @@
 
         </div>
       </div> -->
-  <div class="tab-content mb-2" id="my-tab-content">
-    <div class="one-thou-px-wrapper tab-pane fade show active" id="map-view" role="tabpanel"
-      aria-labelledby="map-view-tab">
+  <div class="tab-content" id="my-tab-content">
+    <div class="container tab-pane fade show active mt-2" id="map-view" role="tabpanel" aria-labelledby="map-view-tab">
 
-      <!-- <div class="position-absolute w-100 d-flex justify-content-center">
+      <div class="d-flex">
+        <div class="align-self-start border collapse d-print-block p-2" id="legend-contents">
+
+
+        </div>
+        <div class="flex-grow-1" id="map-view-contents">
+        </div>
+
+        <!-- <div class="position-absolute w-100 d-flex justify-content-center">
         <span id="map-view-spinner" class="spinner-border text-primary d-none" role="status" aria-hidden="true"></span>
       </div> -->
-      <!-- <button id="myButton">Click Me</button> -->
+        <!-- <button id="myButton">Click Me</button> -->
 
 
+      </div>
     </div>
-
     <div class="container tab-pane fade" id="list-view" role="tabpanel" aria-labelledby="list-view-tab">
 
       <!-- <div class="position-absolute w-100 d-flex justify-content-center">
@@ -148,7 +177,8 @@
 
       <div class=" mt-2">
         <div class="mb-1">Sort rows by clicking on header <span id="list-view-spinner"
-            class="spinner-border spinner-border-sm text-primary d-none" role="status" aria-hidden="true"></span></div>
+            class="spinner-border spinner-border-sm text-primary d-none" role="status" aria-hidden="true"></span>
+        </div>
 
         <table id="list-view-table" class="table w-auto table-bordered table-hover align-middle mb-0">
           <thead>
@@ -190,7 +220,7 @@
 
   </div>
 
-  <div class="navbar navbar-expand fixed-bottom navbar-light bg-light border-top d-block d-md-none">
+  <div class="navbar navbar-expand fixed-bottom navbar-light bg-light border-top d-block d-md-none d-print-none">
     <div class="container-fluid justify-content-around" style="height:55px" id="bottom-navbar">
 
       <div class="accordion" id="myExternalAccordion">
