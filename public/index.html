@@ -29,7 +29,7 @@
 </head>
 
 <body>
-  <div class="sticky-top top-nav-and-button-menu">
+  <div class="sticky-top top-nav-and-button-menu d-print-none ">
     <nav class="navbar navbar-expand py-1">
       <div class="container-fluid">
 
@@ -86,7 +86,7 @@
 
       </div>
     </nav>
-    <div id="button-menu" class="container d-print-none d-flex flex-wrap align-items-center gap-2 bg-white rounded">
+    <div id="button-menu" class="container d-flex flex-wrap align-items-center gap-2 bg-white rounded">
 
 
     </div>
@@ -137,7 +137,7 @@
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
   </div>
 
-  <div class="container d-none d-print-block" >
+  <div class="container d-none mt-3 d-print-block" >
     <span class=" f-5">FRC Housekeeping for </span><span class="f-5" id="print-title-date"></span>
   </div>
 
@@ -169,21 +169,21 @@
 
       </div>
     </div>
-    <div class="container tab-pane fade" id="list-view" role="tabpanel" aria-labelledby="list-view-tab">
+    <div class="container tab-pane fade mt-2" id="list-view" role="tabpanel" aria-labelledby="list-view-tab">
 
       <!-- <div class="position-absolute w-100 d-flex justify-content-center">
           <span id="list-view-spinner" class="spinner-border text-primary d-none" role="status" aria-hidden="true"></span>
         </div> -->
 
       <div class=" mt-2">
-        <div class="mb-1">Sort rows by clicking on header <span id="list-view-spinner"
+        <div class="mb-1 d-print-none">Sort rows by clicking on header <span id="list-view-spinner"
             class="spinner-border spinner-border-sm text-primary d-none" role="status" aria-hidden="true"></span>
         </div>
 
-        <table id="list-view-table" class="table w-auto table-bordered table-hover align-middle mb-0">
+        <table id="list-view-table" class="table table-sm table-compact w-auto table-bordered table-hover align-middle mb-0">
           <thead>
             <tr>
-              <th scope="col" class="ps-2"><button type="button">Room</button></th>
+              <th scope="col" class="ps-2"><button type="button"> Room</button></th>
               <th scope="col" class="ps-2"><button type="button">Bldg</button></th>
               <th scope="col" class="ps-2"><button type="button">Occupancy</button></th>
               <th scope="col" class="ps-2"><button type="button">Flags</button></th>

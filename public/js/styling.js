@@ -497,7 +497,7 @@ function updateStyle(category, key, value) {
 
     badgeEl.classList.forEach(cls => cls.startsWith(`${category}-badge`) && badgeEl.classList.replace(cls, `${category}-badge-${stateNameDash}`));
 
-    const iconEl = badgeEl.querySelector(`.twenty-by-twenty-icon`);
+    const iconEl = badgeEl.querySelector(`.sixteen-by-sixteen-icon`);
 
     iconEl.classList.forEach(cls => cls.startsWith(`${category}-icon`) && iconEl.classList.replace(cls, `${category}-icon-${stateNameDash}`));
 

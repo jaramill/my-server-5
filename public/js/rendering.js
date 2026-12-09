@@ -302,7 +302,7 @@ function renderRoomsListMode() {
     if (MyApp.cleaningForSelectedDate.exists && MyApp.cleaningForSelectedDate.data[roomId]) {
       const parsed = JSON.parse(MyApp.cleaningForSelectedDate.data[roomId])
       cleaningStateName = parsed[`stateName`];
-      cleaningUserInitials = parsed[`loggedUserInitials`];
+      if (parsed[`loggedUserInitials`]){cleaningUserInitials = parsed[`loggedUserInitials`]};
       cleaningStateNameDash = cleaningStateName.replace(/\s+/g, "-");
       cleaningUserInitialsDash = cleaningUserInitials.replace(/\s+/g, "-");
     }
@@ -313,7 +313,7 @@ function renderRoomsListMode() {
     let cellHtmlList = ` 
             <tr data-id="${roomId}" class="selectable-row" role="button" data-bs-toggle="button" tabindex="0">
                 <td class="ps-2" data-label="Room: ">
-                    <span class="fs-5" data-field="room-id">${cell}
+                    <span data-field="room-id">${cell}
                     </span>
                    
                 </td>
@@ -323,14 +323,16 @@ function renderRoomsListMode() {
                 </td>
                 
                 <td data-label="Occupancy: ">
+                  <div class="d-flex align-items-center">
                     <span class="d-none" data-field="occupancy-priority" id="${roomId}-occupancy-priority">${occupancyPriority}
                     </span>
                     <span data-field="occupancy" class="custom-badge occupancy-badge-${occupancyStateNameDash}" id="${roomId}-occupancy-badge">
-                        <span class="occupancy-icon-${occupancyStateNameDash} twenty-by-twenty-icon"></span>
+                        <span class="occupancy-icon-${occupancyStateNameDash} ms-1 sixteen-by-sixteen-icon"></span>
                         <span class="occupancy-badge-text">
                         ${occupancyStateName}
                         </span>
                     </span>
+                    </div>
                 </td>
                 <td data-label="Flags: ">
                     <span data-field="flags" id="${roomId}-flags">
@@ -339,18 +341,18 @@ function renderRoomsListMode() {
                 <td data-label="Cleaning: ">
                     <div class="d-flex align-items-center">
                         <span data-field="cleaning" class="custom-badge cleaning-badge-${cleaningStateNameDash}" id="${roomId}-cleaning-badge">
-                            <span class="cleaning-icon-${cleaningStateNameDash} twenty-by-twenty-icon"></span>
+                            <span class="cleaning-icon-${cleaningStateNameDash} sixteen-by-sixteen-icon"></span>
                             <span class="cleaning-badge-text">
                             ${cleaningStateName}
                             </span>
                         </span>
-                        <span id="${roomId}-cleaning-user-list-mode" class="d-inline-flex rounded-circle align-items-center justify-content-center fw-bold small m-1 twenty-four-by-twenty-four user-background-${cleaningUserInitialsDash}">
+                        <span id="${roomId}-cleaning-user-list-mode" class=" ms-1 d-inline-flex rounded-circle align-items-center justify-content-center fw-bold small twenty-by-twenty-icon user-background-${cleaningUserInitialsDash}">
                             ${cleaningUserInitials}
                         </span>
                     </div>
                 </td>
-                <td data-label="Assigned to: " class="text-end text-nowrap pe-2">
-                     <span id="${roomId}-assigned-user-list-mode" class="fw-bold p-1 user-background-${userInitialsDash}">
+                <td data-label="Assigned to: "class="text-end text-nowrap pe-2">
+                     <span id="${roomId}-assigned-user-list-mode" class="fw-bold user-background-${userInitialsDash}">
                         ${userInitials}
                     </span>
                 </td>
@@ -423,7 +425,7 @@ function renderRoomsMapMode() {
       if (MyApp.cleaningForSelectedDate.exists && MyApp.cleaningForSelectedDate.data[roomId]) {
         const parsed = JSON.parse(MyApp.cleaningForSelectedDate.data[roomId])
         cleaningStateName = parsed[`stateName`];
-        cleaningUserInitials = parsed[`loggedUserInitials`];
+        if (parsed[`loggedUserInitials`]){cleaningUserInitials = parsed[`loggedUserInitials`]};
         cleaningStateNameDash = cleaningStateName.replace(/\s+/g, "-");
         cleaningUserInitialsDash = cleaningUserInitials.replace(/\s+/g, "-");
       }
